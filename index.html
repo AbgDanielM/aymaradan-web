@@ -11,25 +11,124 @@
 <meta property="og:url" content="https://www.aymaradan.cl/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mu.png">
 <style>
-  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:#fbf6ec;color:#162854;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-  h1{margin:0;font-size:clamp(44px,12vw,80px);font-weight:900;letter-spacing:-1px;line-height:1}
-  h1 span{color:#e0a920}
-  p{margin:14px 0 28px;color:#40507a;font-size:1.05rem}
-  .links{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
-  a{display:block;background:#162854;color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:14px}
-  a.alt{background:#fff;color:#162854;border:2px solid #162854}
-  small{margin-top:32px;color:#6a7699;letter-spacing:2px;font-size:.75rem}
+@font-face{font-family:"Playfair Display";font-weight:700;src:url(playfair-display-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:900;src:url(playfair-display-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:400;src:url(poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;src:url(poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(poppins-latin-600-normal.woff2) format("woff2")}
+:root{--navy:#0a2b4c;--blue:#2a628f;--gold:#d9a521;--ink:#212529;--muted:#5b6b7c;--bg:#f6f8fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+/* barra */
+header{position:sticky;top:0;z-index:10;background:#fff;box-shadow:0 2px 10px rgba(10,43,76,.08)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:"Playfair Display",serif;font-weight:900;font-size:24px;letter-spacing:5px;color:var(--navy)}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:30px}
+nav a{font-size:15px;color:var(--blue);padding:6px 0;border-bottom:2px solid transparent}
+nav a.on{color:var(--navy);border-color:var(--blue)}
+.burger{display:none;width:28px;height:20px;flex-direction:column;justify-content:space-between}
+.burger i{display:block;height:3px;border-radius:2px;background:var(--navy)}
+/* portada */
+.hero{padding:70px 0 0;background:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-family:"Playfair Display",serif;font-weight:900;font-size:56px;line-height:1.02;color:var(--navy);margin:0;text-transform:uppercase}
+.hero h1 b{color:var(--gold)}
+.hero p{font-size:19px;color:var(--blue);margin:16px 0 26px;text-transform:uppercase;letter-spacing:.5px}
+.btn{display:inline-block;background:var(--navy);color:#fff;font-weight:600;padding:13px 24px;border-radius:999px;font-size:15px}
+.btn.ghost{background:none;color:var(--navy);border:2px solid var(--navy);margin-left:8px}
+.collage{position:relative;height:330px}
+.collage img{position:absolute;border-radius:24px;box-shadow:0 18px 40px rgba(10,43,76,.25);object-fit:cover}
+.collage .a{width:200px;height:200px;left:20px;top:10px;transform:rotate(-6deg)}
+.collage .b{width:190px;height:190px;right:10px;top:70px;transform:rotate(5deg)}
+.collage .c{width:230px;height:150px;left:90px;bottom:-10px;transform:rotate(-2deg)}
+/* franja azul */
+.band{background:linear-gradient(#0a2b4c,#2a628f);color:#fff;padding:46px 0 60px;margin-top:40px}
+.social{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:10px}
+.social b{display:block;font-size:15px;margin-top:8px}.social small{opacity:.8;font-size:12px}
+.social svg{width:34px;height:34px}
+.band h2,.sec h2{font-family:"Playfair Display",serif;font-weight:700;font-size:38px;text-transform:uppercase;text-align:center;margin:56px 0 28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card img{width:100%;height:150px;object-fit:cover;display:block}
+.card .ph{height:150px;display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",serif;font-weight:900;font-size:30px;color:#fff}
+.card div.t{padding:16px 18px 20px}
+.card h3{margin:0 0 6px;color:var(--navy);font-size:17px}
+.card p{margin:0 0 12px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.tag{font-size:11px;font-weight:600;color:var(--blue);background:#e8f0f8;padding:4px 10px;border-radius:999px}
+/* fotos */
+.sec{padding:10px 0 50px;background:var(--bg)}
+.sec h2{color:var(--navy);margin-top:50px}
+.filters{display:flex;gap:10px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.filters span{font-size:13px;padding:7px 16px;border-radius:999px;border:1.5px solid #c9d6e3;color:var(--blue)}
+.filters span.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gal div{aspect-ratio:1;border-radius:12px;background-size:cover;background-position:center}
+footer{background:var(--navy);color:#cfdbe8;text-align:center;padding:26px 0;font-size:13px}
+footer b{color:#fff}
+@media(max-width:760px){
+  nav{display:none}.burger{display:flex}
+  .hero{padding-top:36px}.hero .wrap{grid-template-columns:1fr}
+  .hero h1{font-size:38px}.hero p{font-size:15px}
+  .collage{height:250px;margin-top:10px}.collage .a{width:150px;height:150px}.collage .b{width:140px;height:140px}.collage .c{width:180px;height:115px;left:60px}
+  .social{grid-template-columns:repeat(2,1fr);row-gap:24px}
+  .band h2,.sec h2{font-size:28px;margin:40px 0 20px}
+  .cards{grid-template-columns:1fr}.gal{grid-template-columns:repeat(2,1fr)}
+}
+.filters span{cursor:pointer}.gal div{cursor:zoom-in;transition:opacity .2s}
+.lb{position:fixed;inset:0;background:rgba(5,15,30,.92);display:flex;align-items:center;justify-content:center;z-index:50}
+.lb img{max-width:92vw;max-height:88vh;border-radius:8px}
+.social a{color:#fff}
+@media(max-width:760px){nav.open{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:#fff;padding:10px 22px 16px;gap:6px;box-shadow:0 8px 16px rgba(10,43,76,.15)}}
 </style>
 </head>
 <body>
-  <h1>Aymara<span>Dan</span></h1>
-  <p>Sitio en construcción. Muy pronto: apps, juegos, libros y fotografía.</p>
-  <div class="links">
-    <a href="https://abgdanielm.github.io/ensayo-manual-unico/">Manual Único: Ensayos</a>
-    <a class="alt" href="https://abgdanielm.github.io/Juego-Lizzy-y-Camila/">Juego de Camila y Lizy</a>
+<header><div class="wrap"><a class="logo" href="#">AYMARA<span>DAN</span></a>
+<nav id="nav"><a class="on" href="#inicio">Inicio</a><a href="#proyectos">Proyectos</a><a href="#fotos">Fotografía</a><a href="#contacto">Contacto</a></nav>
+<div class="burger" id="burger"><i></i><i></i><i></i></div></div></header>
+
+<section class="hero" id="inicio"><div class="wrap">
+  <div><h1>Libros, apps <b>y</b> fotografía</h1>
+  <p>Proyectos de Daniel Mamani Quispe · Tarapacá, Chile</p>
+  <a class="btn" href="#proyectos">Ver proyectos</a><a class="btn ghost" href="#fotos">Fotografía</a></div>
+  <div class="collage"><img class="a" src="mu.png" alt=""><img class="b" src="cl.png" alt=""><img class="c" src="f1.jpg" alt=""></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="social">
+    <a href="https://www.linkedin.com/in/danielmamani/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg><b>LinkedIn</b><small>Daniel Mamani Quispe</small></a>
+    <a href="https://www.youtube.com/results?search_query=Druida+Tech" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg><b>YouTube</b><small>Druida Tech</small></a>
+    <a href="https://www.amazon.com/dp/B0HQYWGD12" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg><b>Libros</b><small>Amazon Kindle</small></a>
+    <a href="mailto:aymaradan@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b>Correo</b><small>aymaradan@gmail.com</small></a>
   </div>
-  <small>POZO ALMONTE · TARAPACÁ · CHILE</small>
+  <h2 id="proyectos">Proyectos</h2>
+  <div class="cards">
+    <a class="card" href="https://abgdanielm.github.io/ensayo-manual-unico/" target="_blank" rel="noopener"><img src="mu.png" style="object-fit:contain;background:#e9eef6"><div class="t"><h3>Manual Único: Ensayos</h3><p>Practica el examen de conocimientos del Poder Judicial con corrección inmediata.</p><span class="tag">App · Google Play</span></div></a>
+    <a class="card" href="https://abgdanielm.github.io/examen-de-grado/" target="_blank" rel="noopener"><img src="gq.png" style="object-fit:contain;background:#f3efe4"><div class="t"><h3>GradoQuiz: Examen de Grado</h3><p>Preguntas para preparar el examen de grado de Derecho, por ramo y unidad.</p><span class="tag">App web</span></div></a>
+    <a class="card" href="https://abgdanielm.github.io/procurando/" target="_blank" rel="noopener"><div class="ph" style="background:linear-gradient(135deg,#1f6f5c,#7fc4a8)">Procurando</div><div class="t"><h3>Procurando</h3><p>Guía del litigante en Iquique: despeje, notaría de turno, receptores y peritos.</p><span class="tag">App web</span></div></a>
+    <a class="card" href="https://abgdanielm.github.io/Juego-Lizzy-y-Camila/" target="_blank" rel="noopener"><img src="cl.png" style="object-fit:contain;background:#fdf1dc"><div class="t"><h3>Camila y Lizy</h3><p>Juego de carreras con las perritas de la familia, con limoneros de Pica y marraquetas.</p><span class="tag">Juego web</span></div></a>
+    <a class="card" href="https://abgdanielm.github.io/registro-horas-hsa/" target="_blank" rel="noopener"><div class="ph" style="background:linear-gradient(135deg,#5b3f8c,#a98bd8)">Registro<br>de Horas</div><div class="t"><h3>Registro de Horas HSA</h3><p>Control de horas trabajadas, permisos y feriados, con cálculo automático del mes.</p><span class="tag">App web</span></div></a>
+    <a class="card" href="https://www.amazon.com/dp/B082LQ7N1V" target="_blank" rel="noopener"><img src="contrastes.png" style="object-fit:contain;background:#dfeaf5"><div class="t"><h3>Contrastes Aymaras</h3><p>Relatos de jóvenes aymaras que dejaron sus pueblos para estudiar y trabajar en la ciudad.</p><span class="tag">Libro · Kindle</span></div></a>
+    <a class="card" href="https://www.amazon.com/dp/B0HQYWGD12" target="_blank" rel="noopener"><img src="sol.png" style="object-fit:contain;background:#e4e2f2"><div class="t"><h3>Entre el sol y la historia</h3><p>Libro patrimonial sobre siete iglesias del norte de Chile, en Huara y Colchane.</p><span class="tag">Libro · Kindle</span></div></a>
+  </div>
+</div></section>
+
+<section class="sec" id="fotos"><div class="wrap">
+  <h2>Fotografía</h2>
+  <div class="filters" id="filters"><span class="on" data-f="all">Todas</span><span data-f="desierto">Desierto</span><span data-f="altiplano">Altiplano</span><span data-f="costa">Costa</span><span data-f="fauna">Fauna</span></div>
+  <div class="gal" id="gal"><div data-c="desierto" style="background-image:url(f1.jpg)"></div><div data-c="costa" style="background-image:url(f2.jpg)"></div><div data-c="altiplano" style="background-image:url(f3.jpg)"></div><div data-c="altiplano fauna" style="background-image:url(f9.jpg)"></div><div data-c="altiplano" style="background-image:url(f4.jpg)"></div><div data-c="costa" style="background-image:url(f8.jpg)"></div><div data-c="desierto" style="background-image:url(f5.jpg)"></div><div data-c="fauna" style="background-image:url(f7.jpg)"></div><div data-c="altiplano" style="background-image:url(f12.jpg)"></div><div data-c="desierto" style="background-image:url(f10.jpg)"></div><div data-c="costa" style="background-image:url(f6.jpg)"></div></div>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:14px">Galería en crecimiento: pronto más fotografías del Norte Grande.</p>
+</div></section>
+<footer id="contacto"><b>AymaraDan SpA</b> · Pozo Almonte, Tarapacá, Chile · aymaradan@gmail.com</footer>
+<script>
+document.getElementById('burger').onclick=()=>document.getElementById('nav').classList.toggle('open');
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>{document.getElementById('nav').classList.remove('open');document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('on'));a.classList.add('on')});
+document.querySelectorAll('#filters span').forEach(sp=>sp.onclick=()=>{document.querySelectorAll('#filters span').forEach(x=>x.classList.remove('on'));sp.classList.add('on');const f=sp.dataset.f;document.querySelectorAll('#gal div').forEach(d=>d.style.display=(f==='all'||d.dataset.c.split(' ').includes(f))?'':'none')});
+document.querySelectorAll('#gal div').forEach(d=>d.onclick=()=>{const u=d.style.backgroundImage.slice(5,-2);const b=document.createElement('div');b.className='lb';b.innerHTML='<img src="'+u+'">';b.onclick=()=>b.remove();document.body.appendChild(b)});
+</script>
 </body>
 </html>
