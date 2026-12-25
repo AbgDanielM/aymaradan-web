@@ -3,7 +3,7 @@ const sb=supabase.createClient('https://ogilfhowaqaaeessstyl.supabase.co','sb_pu
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={nueva:'Nueva',respondida:'Respondida gratis',propuesta:'Propuesta enviada',pagada:'Pagada',rechazada:'No aceptada'};
 const cl=s=>s.split('-').reverse().join('/'),dia=s=>new Date(s).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).replace(/-/g,'/'),peso=n=>'$'+Number(n).toLocaleString('es-CL');
-const COLS='id,carpeta,creada,materia,contraparte,plazo,nombre,correo,celular,whatsapp,region,comuna,estado,sin_conflicto,respuesta,servicio,monto';
+const COLS='id,carpeta,creada,materia,contraparte,plazo,nombre,correo,celular,whatsapp,region,comuna,estado,respuesta,servicio,monto';
 let cs=[],f='todas',sel=null;
 const fallo=e=>{$('ge').textContent=e?'No se pudo completar: '+e.message:'';return !!e};
 async function cargar(){const {data,error}=await sb.from('consultas').select(COLS).order('creada',{ascending:false});if(fallo(error))return;cs=data;if(!cs.some(c=>c.id===sel))sel=cs[0]?.id??null;ver()}
@@ -11,17 +11,16 @@ function lista(){
  $('filt').innerHTML=[['todas','Todas'],...Object.entries(S)].map(([k,v])=>`<button data-f="${k}" aria-pressed="${f===k}">${v} (${k==='todas'?cs.length:cs.filter(c=>c.estado===k).length})</button>`).join('');
  $('list').innerHTML=cs.filter(c=>f==='todas'||c.estado===f).map(c=>`<button class="it" data-id="${c.id}" aria-current="${c.id===sel}"><b>${E(c.nombre)}</b><small>${E(c.materia)} · ${E(c.comuna)} · ${dia(c.creada)}</small><small class="st">${S[c.estado]}</small>${c.plazo&&c.estado==='nueva'?`<small class="urg">Plazo: ${cl(c.plazo)}</small>`:''}</button>`).join('')||'<p>No hay consultas aquí.</p>'}
 async function ver(){lista();const c=cs.find(x=>x.id===sel),d=$('det');if(!c){d.innerHTML='<p>Todavía no hay consultas.</p>';return}
- if(c.sin_conflicto&&c.relato===undefined){d.innerHTML='<p>Abriendo…</p>';
+ if(c.relato===undefined){d.innerHTML='<p>Abriendo…</p>';
   const [a,b]=await Promise.all([sb.from('consultas').select('relato').eq('id',c.id).single(),sb.storage.from('documentos').list(c.carpeta)]);
   if(fallo(a.error||b.error)){d.innerHTML='<p>No se pudo abrir el relato. Presiona Actualizar.</p>';return}
   c.relato=a.data.relato;c.docs=b.data.map(x=>x.name);if(sel!==c.id)return}
  const prev=cs.some(x=>x.id<c.id&&x.correo.toLowerCase()===c.correo.toLowerCase());
- let h=`<h2>${E(c.nombre)}</h2><dl><dt>Código</dt><dd>${c.carpeta.slice(0,8).toUpperCase()}</dd><dt>Materia</dt><dd>${E(c.materia)}</dd><dt>Contraparte</dt><dd><b>${E(c.contraparte)}</b></dd><dt>Plazo</dt><dd>${c.plazo?`<span class="urg">${cl(c.plazo)}</span>`:'No indicó'}</dd><dt>Comuna</dt><dd>${E(c.comuna)}, Región: ${E(c.region)}</dd><dt>Correo</dt><dd>${E(c.correo)}</dd><dt>Celular</dt><dd>${E(c.celular)||'No indicó'}</dd><dt>WhatsApp</dt><dd>${c.whatsapp?'Autorizó el contacto':'No autorizó el contacto'}</dd></dl>`;
+ let h=`<h2>${E(c.nombre)}</h2><dl><dt>Código</dt><dd>${c.carpeta.slice(0,8).toUpperCase()}</dd><dt>Materia</dt><dd>${E(c.materia)}</dd><dt>Otra parte</dt><dd><b>${E(c.contraparte)}</b></dd><dt>Plazo</dt><dd>${c.plazo?`<span class="urg">${cl(c.plazo)}</span>`:'No indicó'}</dd><dt>Comuna</dt><dd>${E(c.comuna)}, Región: ${E(c.region)}</dd><dt>Correo</dt><dd>${E(c.correo)}</dd><dt>Celular</dt><dd>${E(c.celular)||'No indicó'}</dd><dt>WhatsApp</dt><dd>${c.whatsapp?'Autorizó el contacto':'No autorizó el contacto'}</dd></dl>`;
  if(prev)h+='<p class="warn">Este correo ya usó su orientación gratis. Puedes pasar directo a una propuesta pagada.</p>';
- if(c.estado==='rechazada')h+='<p>No aceptaste esta consulta por conflicto de interés. Avísale a la persona por correo.</p>';
- else if(!c.sin_conflicto)h+='<div class="warn"><b>¿Tienes algún conflicto de interés con esta contraparte?</b><p>El relato se abre solo cuando lo descartes.</p><div class="row"><button class="p" data-a="libre">No tengo conflicto</button><button data-a="rech">Sí, no aceptar</button></div></div>';
+ if(c.estado==='rechazada')h+='<p>No aceptaste esta consulta. Avísale a la persona por correo.</p>';
  else{h+=`<h3>Relato</h3><p class="rel">${E(c.relato)}</p>`;if(c.docs.length)h+='<h3>Documentos</h3><div class="row">'+c.docs.map(n=>`<button data-a="doc" data-n="${E(n)}">${E(n)}</button>`).join('')+'</div><p id="link"></p>';
-  if(!c.respuesta&&!c.monto)h+='<h3><label for="resp">Tu orientación gratis</label></h3><textarea id="resp" rows="9"></textarea><p class="err" id="e1" role="alert"></p><div class="row"><button class="p" data-a="resp">Guardar respuesta</button><button data-a="base">Usar texto base</button></div><small>Guardar no envía el correo. Después podrás copiarla y enviarla tú.</small>';
+  if(!c.respuesta&&!c.monto)h+='<h3><label for="resp">Tu orientación gratis</label></h3><textarea id="resp" rows="9"></textarea><p class="err" id="e1" role="alert"></p><div class="row"><button class="p" data-a="resp">Guardar respuesta</button><button data-a="base">Usar texto base</button><button data-a="rech">No aceptar</button></div><small>Guardar no envía el correo. Después podrás copiarla y enviarla tú.</small>';
   else if(c.respuesta)h+=`<h3>Tu respuesta</h3><p class="rel">${E(c.respuesta)}</p><div class="row"><button data-a="copiar">Copiar respuesta</button><a href="mailto:${encodeURIComponent(c.correo)}?subject=${encodeURIComponent('Respuesta a su consulta '+c.carpeta.slice(0,8).toUpperCase())}">Abrir un correo nuevo</a></div>`;
   if(c.monto)h+=`<h3>Propuesta pagada</h3><p>${E(c.servicio)}: <b>${peso(c.monto)}</b></p>`+(c.estado==='propuesta'?'<div class="row"><button class="p" data-a="pago">Marcar como pagada</button></div>':'<p class="st">Pagada. Recuerda emitir la boleta de honorarios.</p>');
   else if(c.respuesta||prev)h+='<h3>Proponer atención pagada</h3><div class="two"><div class="f"><label for="ser">Servicio</label><input id="ser"></div><div class="f"><label for="mon">Precio en pesos</label><input id="mon" type="number" min="1" step="1" inputmode="numeric"></div></div><p class="err" id="e2" role="alert"></p><button class="p" data-a="prop">Guardar propuesta</button>'}
@@ -37,7 +36,7 @@ $('det').onclick=async e=>{const t=e.target,a=t.dataset.a,c=cs.find(x=>x.id===se
  let x;
  if(a==='resp'){const v=$('resp').value.trim();if(!v){$('e1').textContent='Escribe la respuesta antes de guardarla.';return}x={respuesta:v,estado:'respondida'}}
  if(a==='prop'){const s=$('ser').value.trim(),m=+$('mon').value;if(!s||!Number.isInteger(m)||m<1){$('e2').textContent='Indica el servicio y el precio.';return}x={servicio:s,monto:m,estado:'propuesta'}}
- if(a==='libre')x={sin_conflicto:true};if(a==='rech')x={estado:'rechazada'};if(a==='pago')x={estado:'pagada'};
+ if(a==='rech')x={estado:'rechazada'};if(a==='pago')x={estado:'pagada'};
  t.disabled=true;
  if(x)await guardar(c,x);
  if(a==='doc'){const {data,error}=await sb.storage.from('documentos').createSignedUrl(c.carpeta+'/'+t.dataset.n,300,{download:true});if(!fallo(error)){const l=document.createElement('a');l.href=data.signedUrl;l.textContent='Descargar '+t.dataset.n;$('link').replaceChildren(l)}}
