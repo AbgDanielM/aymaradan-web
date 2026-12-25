@@ -60,3 +60,4 @@ aside{padding-top:84px}aside ol{padding-left:22px;margin:0 0 26px}aside li{margi
 .bt{display:inline-block;background:var(--act);color:var(--onact);font-weight:600;text-decoration:none;padding:11px 18px;border-radius:6px}
 @media(max-width:420px){.fotos{gap:6px}.fotos button{font-size:12.5px}}
 .caso summary{padding-right:28px;position:relative}.caso summary::after{content:'';position:absolute;right:4px;top:22px;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}.caso[open] summary::after{transform:rotate(225deg);top:27px}
+.guia{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:12px;color:var(--ink);text-decoration:none}.guia b{color:var(--act)}.pasos{padding-left:22px}.pasos li{margin-bottom:14px}.pasos li::marker{font-weight:700;color:var(--act)}.pasos p{margin:2px 0 0}
