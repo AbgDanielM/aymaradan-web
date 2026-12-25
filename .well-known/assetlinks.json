@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "cl.aymaradan.abogadodebolsillo",
+      "sha256_cert_fingerprints": [
+        "F9:3C:A3:C8:B3:79:D5:86:EA:7D:F0:80:4F:3B:0B:95:82:94:AD:ED:51:88:55:D1:84:5E:2A:E4:0D:3F:99:14"
+      ]
+    }
+  }
+]
