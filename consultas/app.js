@@ -66,6 +66,7 @@ const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materi
  resumen:'Es el dinero que el padre o la madre debe pagar cada mes para mantener a sus hijos.',
  pasos:[
   ['Si quien paga gana el sueldo mínimo','El sueldo mínimo bruto es de '+im(100)+'. Con ese sueldo, esto es lo que corresponde, en general, por hijos menores de edad:',[['Hijos','Por cada uno','Total al mes'],['1 hijo',im(40),im(40)],['2 hijos',im(25),im(50)]]],
+  ['¿Por qué con 1 hijo es '+im(40)+'?','Porque la ley fija como mínimo el 40% del sueldo mínimo.'],
   ['¿Por qué con 2 hijos es '+im(50)+'?','Porque es la mitad de '+im(100)+'. La pensión total no debe pasar de la mitad de lo que gana, salvo razones especiales.'],
   ['¿Y si gana más?','Con 1 hijo, el mínimo es '+im(40)+'. Con 2, es '+im(30)+' por cada uno, siempre que el total no pase de la mitad de lo que gana. El juez puede fijar más, según los gastos de los hijos y sus ingresos.'],
   ['¿Y si no tiene trabajo?','Igual debe pagar, pero puede pedirle al juez que rebaje el monto.'],
