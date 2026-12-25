@@ -1,11 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "cl.aymaradan.abogadodebolsillo",
       "sha256_cert_fingerprints": [
-        "F9:3C:A3:C8:B3:79:D5:86:EA:7D:F0:80:4F:3B:0B:95:82:94:AD:ED:51:88:55:D1:84:5E:2A:E4:0D:3F:99:14"
+        "F9:3C:A3:C8:B3:79:D5:86:EA:7D:F0:80:4F:3B:0B:95:82:94:AD:ED:51:88:55:D1:84:5E:2A:E4:0D:3F:99:14",
+        "B1:DD:CE:92:72:D0:C3:61:B7:25:A5:3E:8F:10:1C:EC:C8:32:5A:F7:FA:7E:C3:4B:67:2D:90:06:45:70:99:F0",
+        "02:D4:2E:57:37:97:21:99:9F:1E:D8:26:39:F1:9F:56:00:2B:1E:CF:DD:79:44:8E:8B:97:58:E7:3B:BE:1E:FF",
+        "9E:DC:18:63:60:65:68:FD:E5:E2:D8:02:BC:28:8F:D5:95:01:F4:A9:7F:83:8F:43:F3:FD:6B:21:B8:EB:2E:5F"
       ]
     }
   }
