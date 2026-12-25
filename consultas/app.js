@@ -54,6 +54,7 @@ if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js?v=4
  try{const b=JSON.parse(sessionStorage.getItem('borrador'));sessionStorage.removeItem('borrador');if(b)CAMPOS.forEach(i=>{if(b[i])$(i).value=b[i]});vista()}catch{}
  let ult;const pon=s=>{const id=s?.user?.id??null;ses=s;if(id===ult)return;ult=id;setTimeout(cuenta)};
  sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};document.head.append(t)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/consultas/sw.js',{scope:'/consultas/'}).catch(()=>{});
 let carpeta=null,enviando=false;
 $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)return;
  const m=document.querySelector('[name=mat]:checked'),fs=[...$('arch').files];
