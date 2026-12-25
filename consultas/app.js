@@ -37,14 +37,33 @@ async function achicar(f){if(!foto(f)||f.size<400000)return f;
 let carpeta=null,enviando=false,sb=null,ses=null,previa=false,borrada=false;
 const ESTADO={nueva:'En revisión',respondida:'Respondida',propuesta:'Respondida, con propuesta',pagada:'En atención',rechazada:'No fue posible tomarla'};
 const waBtn=(c,m='ya recibí mi orientación en la página')=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, '+m+'. Mi código es '+c+'.')}">Escribir por WhatsApp</a><small class="pz">Respondo los mensajes en un máximo de 1 día hábil.</small>`:'Escriba a abg.danielmamani@gmail.com.';
-// Guias: cada una {id, titulo, materia, resumen, pasos:[[titulo, texto]], ojo, fuentes:[[nombre, enlace]], revisada:'dd/mm/aaaa'}
-const GUIAS=[];
-const PROXIMAS=['Divorcio de común acuerdo','Cambio de nombre'];
+// Guias: cada una {id, titulo, materia, resumen, pasos:[[titulo, texto o lista]], ojo, fuentes:[[nombre, enlace]], revisada:'dd/mm/aaaa'}
+const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materia:'Civil · 1 minuto de lectura',
+ resumen:'Se puede, pero solo una vez en la vida.',
+ pasos:[
+  ['¿Solo quiere invertir sus apellidos?','Si tiene 18 años o más, pida hora en el Registro Civil y vaya con su cédula. No necesita abogado. Solo paga la publicación en el Diario Oficial y sus documentos nuevos. Le responden en unos 45 días hábiles.'],
+  ['¿Quiere otro cambio? Vea si tiene un motivo',['Su nombre o apellido es ridículo o le perjudica.','Hace más de 5 años que le conocen por otro nombre.','No es de origen español y quiere traducirlo, o es muy difícil de pronunciar o escribir.','Quiere usar un apellido de sus padres o abuelos.','Tiene un solo apellido, o los dos iguales, en ciertos casos de filiación.']],
+  ['Presente la solicitud con un abogado','Se hace en el juzgado civil de su domicilio. Reúna documentos y testigos que respalden su motivo.'],
+  ['Espere 30 días','El aviso se publica gratis en el Diario Oficial. En ese plazo alguien puede oponerse. Después decide el juez.'],
+  ['Renueve sus documentos','El cambio vale desde que el Registro Civil hace la nueva inscripción.'],
+  ['¿Y mis hijos?','El cambio de apellido alcanza a sus hijos menores de edad. Si solo invierte el orden, los de 14 a 17 años deben dar su consentimiento.']],
+ ojo:'No se autoriza si está formalizado, tiene una orden de detención pendiente o una condena grave. Si ya cumplió la pena y pasaron más de 10 años de la condena, puede pedirlo ante el juez. Con condena por delitos sexuales no se autoriza nunca.',
+ fuentes:[['Ley 17.344','https://www.bcn.cl/leychile/navegar?idNorma=172986'],['Ley 21.334','https://www.bcn.cl/leychile/navegar?idNorma=1159523'],['ChileAtiende','https://www.chileatiende.gob.cl/fichas/101820'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'},
+{id:'divorcio',titulo:'Divorciarse',materia:'Familia · 1 minuto de lectura',
+ resumen:'Lo que más importa es cuánto tiempo llevan separados y cómo lo prueba.',
+ pasos:[
+  ['Vea cuál es su caso',['Los dos están de acuerdo: más de 1 año separados.','Solo uno quiere: al menos 3 años separados.','Hubo una falta muy grave del otro, como violencia: no hay que esperar.']],
+  ['Deje constancia de la separación','Firmen un acta en el Registro Civil o ante notario. Desde esa fecha se cuenta el plazo. Si el otro no quiere firmar, puede hacerlo usted, pero el plazo corre desde que se le notifica judicialmente.'],
+  ['Acuerden lo importante','Pensión de alimentos, con quién viven los hijos, las visitas y los bienes. Si hay desacuerdo sobre los hijos o la pensión, primero deben ir a mediación.'],
+  ['Presente la demanda con un abogado','Se hace en el Juzgado de Familia. El tribunal no cobra.'],
+  ['Pregunte por la compensación económica','Puede corresponderle si dejó de trabajar, o trabajó menos, por cuidar a los hijos o la casa. Debe pedirse en el mismo juicio.']],
+ ojo:'Con el divorcio se pierden la herencia y la pensión entre los cónyuges. Los derechos de los hijos no cambian. Si pide el divorcio sin acuerdo y dejó de pagar alimentos pudiendo hacerlo, pueden rechazarlo.',
+ fuentes:[['Ley 19.947','https://www.bcn.cl/leychile/navegar?idNorma=225128'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'}];
 function pintarGuias(){
  const id=location.hash.startsWith('#guia/')?location.hash.slice(6):null,g=GUIAS.find(x=>x.id===id);
  $('gt').textContent=g?g.titulo:'Guías en palabras simples';
- $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p><ol class="pasos">${g.pasos.map(([t,x])=>`<li><b>${E(t)}</b><p>${E(x)}</p></li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
- :'<p>Trámites y derechos explicados paso a paso, sin lenguaje difícil.</p>'+(GUIAS.length?GUIAS.map(x=>`<a class="guia" href="#guia/${x.id}"><b>${E(x.titulo)}</b><small>${E(x.materia)}</small></a>`).join(''):`<div class="cta"><h2>Próximamente</h2><ul>${PROXIMAS.map(x=>`<li>${x}</li>`).join('')}</ul><p>Mientras tanto, puede preguntar por su caso. Tiene una consulta gratis al mes.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`)}
+ $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p><ol class="pasos">${g.pasos.map(([t,x])=>`<li><b>${E(t)}</b>${Array.isArray(x)?`<ul>${x.map(y=>`<li>${E(y)}</li>`).join('')}</ul>`:`<p>${E(x)}</p>`}</li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
+ :'<p>Trámites y derechos explicados paso a paso, sin lenguaje difícil.</p>'+(GUIAS.length?GUIAS.map(x=>`<a class="guia" href="#guia/${x.id}"><b>${E(x.titulo)}</b><small>${E(x.materia)}</small></a>`).join(''):`<div class="cta"><h2>Próximamente</h2><p>Mientras tanto, puede preguntar por su caso. Tiene una consulta gratis al mes.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`)}
 // Avisos en el celular, solo para clientes con cuenta
 const PUEDE='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let avE=PUEDE?'off':'no'; // no, off, on, negado
