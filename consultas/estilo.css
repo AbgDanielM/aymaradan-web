@@ -83,3 +83,6 @@ aside{padding-top:84px}aside ol{padding-left:22px;margin:0 0 26px}aside li{margi
 #misd{overflow-wrap:anywhere;margin:0 0 14px}
 #v-muro{max-width:460px;padding-top:12vh;text-align:center}#v-muro[hidden]{display:none}#v-muro img{border-radius:22px;margin-bottom:22px}#v-muro .p{width:100%;min-height:52px;margin:10px 0 18px}
 #v-muro .lk{border:0;background:none;font-weight:400;font-size:15px;color:var(--mute);text-decoration:underline}#fcl{border:0;padding:0;text-align:left}#fcl .err:empty{display:none}
+:root{caret-color:var(--act);accent-color:var(--act)}input,textarea,select{caret-color:var(--act)}
+::selection{background:var(--act);color:var(--onact)}
+input:not([type=radio],[type=checkbox],[type=file]):focus,textarea:focus,select:focus{border-color:var(--act);background-color:var(--soft);outline:2px solid var(--act);outline-offset:0}
