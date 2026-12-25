@@ -5,7 +5,7 @@
 <meta name="description" content="Orientación legal por escrito. La primera consulta es gratis.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a2b4c">
-<link rel="stylesheet" href="estilo.css?v=da32270c"></head><body>
+<link rel="stylesheet" href="estilo.css?v=4e6e7c53"><script src="color.js?v=3a1afe21"></script></head><body>
 <header class="bar"><div class="w"><button type="button" id="mb" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><b>Abogado de Bolsillo</b><div id="quien"></div></div></header>
 <dialog id="menu" aria-label="Menú"><div class="mt"><div id="mq"></div><button type="button" id="mc" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav id="ml"></nav></dialog>
 <main id="cli"><div id="v-consulta">
@@ -30,5 +30,17 @@
 </div>
 <section id="v-mis" class="w vis" hidden><h1>Mis consultas</h1><div id="lista"></div></section>
 <section id="v-perfil" class="w vis" hidden><h1>Mi perfil</h1><div id="perf"></div></section>
-<section id="v-guias" class="w vis" hidden><h1 id="gt"></h1><div id="gc"></div></section></main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
-<script src="app.js?v=eb8e16d5"></script></body></html>
+<section id="v-guias" class="w vis" hidden><h1 id="gt"></h1><div id="gc"></div></section>
+<section id="v-calc" class="w vis" hidden><h1>Calculadora de finiquito</h1><p>Vea cuánto deberían pagarle, según su contrato y cómo terminó. El cálculo se hace en su equipo y no se guarda.</p>
+<form id="kform" novalidate><div class="f"><label for="kt">¿Cómo está o estaba contratado?</label><select id="kt"></select></div>
+<div id="kl" hidden><div class="f"><label for="kc">¿Cómo terminó el contrato?</label><select id="kc"></select></div>
+<div class="two"><div class="f"><label for="ki">Inicio del contrato</label><input type="date" id="ki"></div><div class="f"><label for="kf">Último día de trabajo</label><input type="date" id="kf"></div></div>
+<div class="f"><label for="ks">Sueldo bruto mensual, en pesos</label><input id="ks" inputmode="numeric" autocomplete="off"><small>Sume sueldo base, gratificación mensual y comisiones, sin horas extra ni asignación familiar. Si cambia cada mes, use el promedio de los últimos 3.</small></div>
+<div class="f"><label for="kp">Días de vacaciones pendientes de años anteriores (opcional)</label><input id="kp" inputmode="decimal" autocomplete="off"><small>Solo días hábiles. Los que ganó desde su último aniversario en el trabajo se calculan solos.</small></div>
+<div class="f" id="kaf" hidden><label for="ka">Aporte del empleador al seguro de cesantía (opcional)</label><input id="ka" inputmode="numeric" autocomplete="off"><small>Aparece en el certificado de la AFC. El empleador puede descontarlo.</small></div>
+<div id="kav" hidden><label class="chk"><input type="checkbox" id="kv"><span>Me avisaron por escrito con al menos 30 días de anticipación.</span></label></div>
+<label class="chk"><input type="checkbox" id="kg"><span>Ya me pagaron los días trabajados del último mes.</span></label>
+<label class="chk"><input type="checkbox" id="kx"><span>Trabajaba en Magallanes, Aysén o la provincia de Palena.</span></label>
+<p class="err" id="ke" role="alert"></p><button class="p">Calcular</button></div></form><div id="kr"></div></section>
+</main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
+<script src="app.js?v=396fa05d"></script></body></html>
