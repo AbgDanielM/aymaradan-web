@@ -38,6 +38,9 @@ let carpeta=null,enviando=false,sb=null,ses=null,previa=false,borrada=false;
 const ESTADO={nueva:'En revisión',respondida:'Respondida',propuesta:'Respondida, con propuesta',pagada:'En atención',rechazada:'No fue posible tomarla'};
 const waBtn=(c,m='ya recibí mi orientación en la página')=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, '+m+'. Mi código es '+c+'.')}">Escribir por WhatsApp</a><small class="pz">Respondo los mensajes en un máximo de 1 día hábil.</small>`:'Escriba a abg.danielmamani@gmail.com.';
 // Guias: cada una {id, titulo, materia, resumen, pasos:[[titulo, texto o lista]], ojo, fuentes:[[nombre, enlace]], revisada:'dd/mm/aaaa'}
+// Sueldo minimo (18 a 65 años). Se reajusta en enero de 2027: cambiar los dos datos juntos
+const IMM=553553,IMM_F='vigente hasta el 31/12/2026. En enero de 2027 se reajusta, y estos montos también';
+const im=p=>'$'+Math.round(IMM*p/100).toString().replace(/\B(?=(\d{3})+$)/g,'.');
 const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materia:'Civil · 1 minuto de lectura',
  resumen:'Se puede, pero solo una vez en la vida.',
  pasos:[
@@ -58,11 +61,23 @@ const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materi
   ['Presente la demanda con un abogado','Se hace en el Juzgado de Familia. El tribunal no cobra.'],
   ['Pregunte por la compensación económica','Puede corresponderle si dejó de trabajar, o trabajó menos, por cuidar a los hijos o la casa. Debe pedirse en el mismo juicio.']],
  ojo:'Con el divorcio se pierden la herencia y la pensión entre los cónyuges. Los derechos de los hijos no cambian. Si pide el divorcio sin acuerdo y dejó de pagar alimentos pudiendo hacerlo, pueden rechazarlo.',
- fuentes:[['Ley 19.947','https://www.bcn.cl/leychile/navegar?idNorma=225128'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'}];
+ fuentes:[['Ley 19.947','https://www.bcn.cl/leychile/navegar?idNorma=225128'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'},
+{id:'pension-de-alimentos',titulo:'Pensión de alimentos',materia:'Familia · 1 minuto de lectura',
+ resumen:'Es el dinero que el padre o la madre debe pagar cada mes para mantener a sus hijos.',
+ pasos:[
+  ['¿Cuánto es lo mínimo?','Si quien paga gana el sueldo mínimo y sus hijos son menores de edad:',[['Hijos','Por cada uno','Total al mes'],['1 hijo',im(40),im(40)],['2 hijos',im(30),im(60)]]],
+  ['Pero hay un tope','La pensión no debe pasar de la mitad de lo que gana quien paga, salvo razones especiales. La mitad del sueldo mínimo es '+im(50)+'. Por eso, con 2 hijos el juez puede fijar menos de '+im(60)+'.'],
+  ['¿Y si gana más o no tiene trabajo?','Si gana más, la pensión puede ser mayor. Si no tiene trabajo, igual debe pagar, pero puede pedirle al juez que la rebaje.'],
+  ['¿Hasta qué edad?','Hasta los 21 años, o hasta los 28 si estudia una profesión u oficio.'],
+  ['Primero, mediación','Es obligatoria antes de demandar. Si llegan a acuerdo, el tribunal debe aprobarlo para poder exigirlo.'],
+  ['Si no hay acuerdo, demande','Se hace en el Juzgado de Familia, con un abogado. Lleve el certificado de nacimiento, las boletas de gastos y lo que sepa de sus ingresos. Puede haber una pensión provisoria desde el comienzo.'],
+  ['¿Y si no paga?','El juez puede ordenar arresto, prohibirle salir del país o sacar la deuda de sus cuentas bancarias. También puede quedar en el Registro de Deudores.']],
+ ojo:'Los montos usan el sueldo mínimo de '+im(100)+', '+IMM_F+'.',
+ fuentes:[['Ley 14.908, artículos 3 y 7','https://www.bcn.cl/leychile/navegar?idNorma=172986&idParte=8720734'],['Ley 21.830, sueldo mínimo','https://www.bcn.cl/leychile/navegar?idNorma=1225354'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'}];
 function pintarGuias(){
  const id=location.hash.startsWith('#guia/')?location.hash.slice(6):null,g=GUIAS.find(x=>x.id===id);
  $('gt').textContent=g?g.titulo:'Guías en palabras simples';
- $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p><ol class="pasos">${g.pasos.map(([t,x])=>`<li><b>${E(t)}</b>${Array.isArray(x)?`<ul>${x.map(y=>`<li>${E(y)}</li>`).join('')}</ul>`:`<p>${E(x)}</p>`}</li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
+ $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p><ol class="pasos">${g.pasos.map(([t,x,b])=>`<li><b>${E(t)}</b>${Array.isArray(x)?`<ul>${x.map(y=>`<li>${E(y)}</li>`).join('')}</ul>`:`<p>${E(x)}</p>`}${b?`<table class="tg">${b.map((f,i)=>`<tr>${f.map((c,j)=>i&&j?`<td>${E(c)}</td>`:`<th scope="${i?'row':'col'}">${E(c)}</th>`).join('')}</tr>`).join('')}</table>`:''}</li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
  :'<p>Trámites y derechos explicados paso a paso, sin lenguaje difícil.</p>'+(GUIAS.length?GUIAS.map(x=>`<a class="guia" href="#guia/${x.id}"><b>${E(x.titulo)}</b><small>${E(x.materia)}</small></a>`).join(''):`<div class="cta"><h2>Próximamente</h2><p>Mientras tanto, puede preguntar por su caso. Tiene una consulta gratis al mes.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`)}
 // Avisos en el celular, solo para clientes con cuenta
 const PUEDE='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
