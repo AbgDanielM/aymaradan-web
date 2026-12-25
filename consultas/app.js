@@ -65,9 +65,10 @@ const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materi
 {id:'pension-de-alimentos',titulo:'Pensión de alimentos',materia:'Familia · 1 minuto de lectura',
  resumen:'Es el dinero que el padre o la madre debe pagar cada mes para mantener a sus hijos.',
  pasos:[
-  ['¿Cuánto es lo mínimo?','Si quien paga gana el sueldo mínimo y sus hijos son menores de edad:',[['Hijos','Por cada uno','Total al mes'],['1 hijo',im(40),im(40)],['2 hijos',im(30),im(60)]]],
-  ['Pero hay un tope','La pensión no debe pasar de la mitad de lo que gana quien paga, salvo razones especiales. La mitad del sueldo mínimo bruto es '+im(50)+'. Por eso, con 2 hijos el juez puede fijar menos de '+im(60)+'.'],
-  ['¿Y si gana más o no tiene trabajo?','Si gana más, la pensión puede ser mayor. Si no tiene trabajo, igual debe pagar, pero puede pedirle al juez que la rebaje.'],
+  ['Si quien paga gana el sueldo mínimo','Esto es lo que corresponde, en general, por hijos menores de edad:',[['Hijos','Por cada uno','Total al mes'],['1 hijo',im(40),im(40)],['2 hijos',im(25),im(50)]]],
+  ['¿Por qué con 2 hijos es '+im(50)+'?','Porque es la mitad de su sueldo bruto. La pensión total no debe pasar de la mitad de lo que gana, salvo razones especiales.'],
+  ['¿Y si gana más?','Con 1 hijo, el mínimo es '+im(40)+'. Con 2, es '+im(30)+' por cada uno, siempre que el total no pase de la mitad de lo que gana. El juez puede fijar más, según los gastos de los hijos y sus ingresos.'],
+  ['¿Y si no tiene trabajo?','Igual debe pagar, pero puede pedirle al juez que rebaje el monto.'],
   ['¿Hasta qué edad?','Hasta los 21 años, o hasta los 28 si estudia una profesión u oficio.'],
   ['Primero, mediación','Es obligatoria antes de demandar. Si llegan a acuerdo, el tribunal debe aprobarlo para poder exigirlo.'],
   ['Si no hay acuerdo, demande','Se hace en el Juzgado de Familia, con un abogado. Lleve el certificado de nacimiento, las boletas de gastos y lo que sepa de sus ingresos. Puede haber una pensión provisoria desde el comienzo.'],
