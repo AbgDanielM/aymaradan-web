@@ -5,9 +5,9 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const S={nueva:'Nueva',respondida:'Respondida gratis',propuesta:'Propuesta enviada',pagada:'Pagada',rechazada:'No aceptada'};
 const cl=s=>s.split('-').reverse().join('/'),dia=s=>new Date(s).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).replace(/-/g,'/'),peso=n=>'$'+Number(n).toLocaleString('es-CL');
 const COLS='id,carpeta,creada,materia,contraparte,plazo,nombre,correo,celular,whatsapp,region,comuna,estado,respuesta,servicio,monto,usuario,de_pago,voz';
-let cs=[],f='todas',sel=null;
+let cs=[],f='todas',sel=null,refs=[];
 const fallo=e=>{$('ge').textContent=e?'No se pudo completar: '+e.message:'';return !!e};
-async function cargar(){const {data,error}=await sb.from('consultas').select(COLS).order('creada',{ascending:false});if(fallo(error))return;cs=data;if(!cs.some(c=>c.id===sel))sel=cs[0]?.id??null;ver()}
+async function cargar(){const {data,error}=await sb.from('consultas').select(COLS).order('creada',{ascending:false});if(fallo(error))return;cs=data;refs=(await sb.rpc('panel_referidos')).data||[];if(!cs.some(c=>c.id===sel))sel=cs[0]?.id??null;ver()}
 function lista(){
  $('filt').innerHTML=[['todas','Todas'],...Object.entries(S)].map(([k,v])=>`<button data-f="${k}" aria-pressed="${f===k}">${v} (${k==='todas'?cs.length:cs.filter(c=>c.estado===k).length})</button>`).join('');
  $('list').innerHTML=cs.filter(c=>f==='todas'||c.estado===f).map(c=>`<button class="it" data-id="${c.id}" aria-current="${c.id===sel}"><b>${E(c.nombre)}</b><small>${c.de_pago?'De pago · ':''}${c.voz?'Voz · ':''}${E(c.materia)} · ${E(c.comuna)} · ${dia(c.creada)}</small><small class="st">${S[c.estado]}</small>${c.plazo&&c.estado==='nueva'?`<small class="urg">Plazo: ${cl(c.plazo)}</small>`:''}</button>`).join('')||'<p>No hay consultas aquí.</p>'}
@@ -17,7 +17,8 @@ async function ver(){lista();const c=cs.find(x=>x.id===sel),d=$('det');if(!c){d.
   if(fallo(a.error||b.error)){d.innerHTML='<p>No se pudo abrir el relato. Presiona Actualizar.</p>';return}
   c.relato=a.data.relato;c.docs=b.data.map(x=>x.name);c.au=null;const av=c.docs.find(n=>/^voz\./.test(n));if(av){const q=await sb.storage.from('documentos').createSignedUrl(c.carpeta+'/'+av,21600);c.au=q.data?.signedUrl||null}if(sel!==c.id)return}
  const prev=!c.usuario&&cs.some(x=>x.id<c.id&&x.correo.toLowerCase()===c.correo.toLowerCase());
- let h=`<h2>${E(c.nombre)}</h2><dl><dt>Código</dt><dd>${c.carpeta.slice(0,8).toUpperCase()}</dd><dt>Materia</dt><dd>${E(c.materia)}</dd><dt>Contraparte</dt><dd><b>${E(c.contraparte)}</b></dd><dt>Plazo</dt><dd>${c.plazo?`<span class="urg">${cl(c.plazo)}</span>`:'No indicó'}</dd><dt>Comuna</dt><dd>${E(c.comuna)}, Región: ${E(c.region)}</dd><dt>Correo</dt><dd>${E(c.correo)}</dd><dt>Celular</dt><dd>${E(c.celular)||'No indicó'}</dd><dt>WhatsApp</dt><dd>${c.whatsapp?'Autorizó el contacto':'No autorizó el contacto'}</dd></dl>`;
+ const rf=c.usuario&&refs.find(x=>x.usuario===c.usuario),rt=rf?(rf.correo?`<b>${E(rf.nombre||rf.correo)}</b>${rf.nombre?', '+E(rf.correo):''}`:rf.encontrado?'Alguien que eliminó su cuenta':'Escribió un correo que no tiene cuenta')+`<br>${rf.desde_app?'Se registró desde la app':'Se registró desde la página'}${rf.mismo_celular?'. <span class="urg">Ambos tienen el mismo celular</span>':''}`:'';
+ let h=`<h2>${E(c.nombre)}</h2><dl><dt>Código</dt><dd>${c.carpeta.slice(0,8).toUpperCase()}</dd><dt>Materia</dt><dd>${E(c.materia)}</dd><dt>Contraparte</dt><dd><b>${E(c.contraparte)}</b></dd><dt>Plazo</dt><dd>${c.plazo?`<span class="urg">${cl(c.plazo)}</span>`:'No indicó'}</dd><dt>Comuna</dt><dd>${E(c.comuna)}, Región: ${E(c.region)}</dd><dt>Correo</dt><dd>${E(c.correo)}</dd><dt>Celular</dt><dd>${E(c.celular)||'No indicó'}</dd><dt>WhatsApp</dt><dd>${c.whatsapp?'Autorizó el contacto':'No autorizó el contacto'}</dd>${rt?`<dt>Recomendado por</dt><dd>${rt}</dd>`:''}</dl>`;
  if(c.de_pago&&c.estado==='nueva')h+='<p class="warn"><b>Es una consulta pagada.</b> Envía primero el precio. Cuando pague, márcala como pagada y aquí mismo escribes la respuesta.</p>';
  if(prev)h+='<p class="warn">Este correo ya usó su orientación gratis. Puedes pasar directo a una propuesta pagada.</p>';
  if(c.estado==='rechazada')h+='<p>No aceptaste esta consulta. Avísale a la persona por correo.</p>';

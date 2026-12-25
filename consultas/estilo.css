@@ -79,3 +79,4 @@ aside{padding-top:84px}aside ol{padding-left:22px;margin:0 0 26px}aside li{margi
 .vl{height:14px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:12px}.vl i{display:block;height:100%;width:0;background:var(--act)}.vl.fin i{background:#d3202c}.vm{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}.vs{font-weight:700}
 @media (prefers-reduced-motion:no-preference){.vh b.fin{animation:avisa 1s ease-in-out infinite}@keyframes avisa{50%{opacity:.2}}}.fd .err:empty{display:none}.fd small{display:block;margin-top:5px}
 .cta .fd,.cta form.fd{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.mio{overflow-wrap:anywhere;color:var(--act)}#rec .rel{overflow-wrap:anywhere}#rcs:empty{display:none}
