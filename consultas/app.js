@@ -37,30 +37,79 @@ async function achicar(f){if(!foto(f)||f.size<400000)return f;
 let sb=null,ses=null,previa=false,borrada=false;
 const ESTADO={nueva:'En revisión',respondida:'Respondida',propuesta:'Respondida, con propuesta',pagada:'En atención',rechazada:'No fue posible tomarla'};
 const waBtn=c=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, ya recibí mi orientación en la página. Mi código es '+c+'.')}">Escribir por WhatsApp</a>`:'Escriba a abg.danielmamani@gmail.com.';
+// Fotos de perfil: el cliente elige una; se guarda su nombre en los datos de su cuenta
+const AVA={
+ zorro:['Zorro','<rect width="100" height="100" fill="#cfe0ee"/><path d="M20 14 46 34 24 56ZM80 14 54 34 76 56Z" fill="#b4531f"/><path d="M25 23 40 36 28 46ZM75 23 60 36 72 46Z" fill="#4a2413"/><path d="M50 28C72 28 84 44 82 54C80 66 60 86 50 88C40 86 20 66 18 54C16 44 28 28 50 28Z" fill="#d9702f"/><path d="M18 54C28 50 42 58 50 74C58 58 72 50 82 54C80 66 60 86 50 88C40 86 20 66 18 54Z" fill="#fff6ea"/><circle cx="35" cy="50" r="4.5" fill="#21130c"/><circle cx="65" cy="50" r="4.5" fill="#21130c"/><ellipse cx="50" cy="83" rx="7" ry="5.5" fill="#21130c"/>'],
+ llama:['Llama','<rect width="100" height="100" fill="#f1d9b5"/><path d="M33 34C24 20 28 6 34 5C41 8 42 22 42 32ZM67 34C76 20 72 6 66 5C59 8 58 22 58 32Z" fill="#fffaf0"/><path d="M34 27C30 18 31 12 34 10C37 14 38 21 38 28ZM66 27C70 18 69 12 66 10C63 14 62 21 62 28Z" fill="#dca58c"/><path d="M27 100V48C27 30 38 24 50 24C62 24 73 30 73 48V100Z" fill="#fffaf0"/><path d="M36 30C36 20 43 18 50 18C57 18 64 20 64 30C60 36 40 36 36 30Z" fill="#efe2cb"/><circle cx="37" cy="46" r="4.5" fill="#2a1d16"/><circle cx="63" cy="46" r="4.5" fill="#2a1d16"/><ellipse cx="50" cy="60" rx="15" ry="12.5" fill="#e6d2b2"/><path d="M45 55H55L50 60ZM50 60V65M43 66Q50 71 57 66" fill="#5b4031" stroke="#5b4031" stroke-width="2.4" stroke-linecap="round"/><path d="M27 82H73V91H27Z" fill="#c22f3a"/><path d="M31 82 36 91 41 82ZM45 82 50 91 55 82ZM59 82 64 91 69 82Z" fill="#f2b632"/>'],
+ condor:['Cóndor','<rect width="100" height="100" fill="#f3c98b"/><path d="M6 100C8 76 26 66 50 66C74 66 92 76 94 100Z" fill="#1d2129"/><path d="M22 74C22 60 36 56 50 56C64 56 78 60 78 74C70 82 30 82 22 74Z" fill="#fff"/><path d="M34 60C28 28 38 16 51 16C66 16 71 28 67 44C65 54 66 58 66 62C58 67 42 67 34 60Z" fill="#a8615a"/><path d="M40 20C42 6 60 4 64 18C62 27 46 28 40 20Z" fill="#7c3d3b"/><path d="M61 34C78 32 88 40 86 56C82 50 74 49 62 50Z" fill="#f4ead6"/><circle cx="54" cy="35" r="5" fill="#fff"/><circle cx="55" cy="35" r="3" fill="#1d2129"/>'],
+ flamenco:['Flamenco','<rect width="100" height="100" fill="#bfe3e4"/><path d="M4 100C6 80 26 72 44 78C58 82 64 92 64 100Z" fill="#ef7f94"/><path d="M34 88C62 84 62 66 48 54C34 42 36 22 56 22" fill="none" stroke="#f39bab" stroke-width="15" stroke-linecap="round"/><circle cx="60" cy="25" r="14.5" fill="#f39bab"/><path d="M69 15C84 18 92 30 86 46C82 52 77 50 77 45C78 38 74 35 66 37Z" fill="#fff3e4"/><path d="M88 31C90 38 88 44 86 47C82 52 77 50 77 45C78 42 77 39 76 37Z" fill="#222831"/><circle cx="62" cy="22" r="3.6" fill="#222831"/>'],
+ puma:['Puma','<rect width="100" height="100" fill="#d7dfc4"/><circle cx="25" cy="29" r="13" fill="#b98146"/><circle cx="75" cy="29" r="13" fill="#b98146"/><circle cx="25" cy="30" r="7" fill="#5e3b22"/><circle cx="75" cy="30" r="7" fill="#5e3b22"/><path d="M50 20C76 20 86 38 84 56C82 76 66 88 50 88C34 88 18 76 16 56C14 38 24 20 50 20Z" fill="#cf985a"/><path d="M50 58C64 54 74 62 70 74C66 84 58 88 50 88C42 88 34 84 30 74C26 62 36 54 50 58Z" fill="#fff6ea"/><path d="M26 46Q34 38 43 48Q34 54 26 46ZM74 46Q66 38 57 48Q66 54 74 46Z" fill="#fff"/><circle cx="35.500" cy="46.500" r="4" fill="#2a1d16"/><circle cx="64.500" cy="46.500" r="4" fill="#2a1d16"/><path d="M42 60H58L50 69Z" fill="#7c3d3b"/><path d="M50 69V74M40 76Q46 80 50 74Q54 80 60 76" fill="none" stroke="#5e3b22" stroke-width="2.600" stroke-linecap="round"/>']};
+const avaDe=()=>{const a=ses?.user.user_metadata?.avatar;return Object.hasOwn(AVA,a||'')?a:null};
+const nom=()=>{const m=ses.user.user_metadata||{};return String(m.full_name||m.name||ses.user.email.split('@')[0]).trim()};
+const cara=(t=36)=>{const a=avaDe();return `<span class="ava" style="--t:${t}px" aria-hidden="true">${a?`<svg viewBox="0 0 100 100">${AVA[a][1]}</svg>`:E(nom()[0].toUpperCase())}</span>`};
+const fecha=c=>new Date(c.creada).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/-/g,'/');
+let casos=[],fallo=false,listo=false;
 function verForm(){$('form').hidden=previa||!$('ok').hidden}
-async function cuenta(){const q=$('cuenta');q.hidden=false;
- if(!ses){previa=false;verForm();q.innerHTML=(borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':'')+'<p><b>¿Quiere ver la respuesta en esta página?</b> Entre con Google antes de escribir. También puede consultar sin cuenta.</p><button type="button" id="goo">Continuar con Google</button>';
-  $('goo').onclick=()=>{try{sessionStorage.setItem('borrador',JSON.stringify(Object.fromEntries(CAMPOS.map(i=>[i,$(i).value]))))}catch{}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/consultas/'}})};return}
+const VISTAS={'':'consulta','#mis-consultas':'mis','#mi-perfil':'perfil'};
+function ruta(){const x=VISTAS[location.hash]||'consulta';
+ for(const n of ['consulta','mis','perfil'])$('v-'+n).hidden=n!==x;
+ if($('menu').open)$('menu').close();
+ document.querySelectorAll('#menu a[href^="#"]').forEach(a=>a.getAttribute('href')===(x==='consulta'?'#nueva':location.hash)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+window.addEventListener('hashchange',()=>{ruta();scrollTo(0,0);const h=document.querySelector('main>:not([hidden]) h1');h.tabIndex=-1;h.focus({preventScroll:true})});
+$('mb').onclick=()=>$('menu').showModal();
+$('mc').onclick=()=>$('menu').close();
+$('menu').onclick=e=>{if(e.target===$('menu')||e.target.closest('a'))$('menu').close()};
+function entrar(){try{sessionStorage.setItem('borrador',JSON.stringify(Object.fromEntries(CAMPOS.map(i=>[i,$(i).value]))))}catch{}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/consultas/'}})}
+const pedir=t=>`<div class="cta"><p>${t}</p><button type="button" class="p" data-goo>Continuar con Google</button></div>`;
+const elegir=id=>`<div class="fotos" role="radiogroup" aria-label="Foto de perfil" id="${id}">`+Object.entries(AVA).map(([k,[t,s]])=>`<button type="button" role="radio" aria-checked="${avaDe()===k}" data-ava="${k}"><svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg><span>${t}</span></button>`).join('')+'</div><p class="err" role="alert"></p>';
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-goo]'))return entrar();
+ const b=e.target.closest('[data-ava]');if(!b)return;
+ const caja=b.parentElement,er=caja.nextElementSibling,todos=[...caja.children];er.textContent='';todos.forEach(x=>x.disabled=true);
+ const {data,error}=await sb.auth.updateUser({data:{avatar:b.dataset.ava}});
+ todos.forEach(x=>x.disabled=false);
+ if(error){er.textContent='No se pudo guardar la foto. Intente de nuevo.';return}
+ const suger=caja.id==='f1';ses={...ses,user:data.user};pintar();
+ if(suger){$('cuenta').hidden=false;$('cuenta').innerHTML='<p role="status">Listo. Puede cambiar su foto cuando quiera en el menú, en <a href="#mi-perfil">Mi perfil</a>.</p>'}
+ else document.querySelector(`#f2 [data-ava="${b.dataset.ava}"]`).focus()});
+function pintar(){ // barra, menu, perfil y sugerencias, segun la sesion
+ const n=casos.length;
+ $('quien').innerHTML=ses?`<a href="#mi-perfil" aria-label="Mi perfil: ${E(nom())}"><span class="nm">${E(nom().split(/\s+/)[0])}</span>${cara()}</a>`:listo?'<button type="button" data-goo>Entrar</button>':'';
+ $('mq').innerHTML=ses?`${cara(56)}<div><b>${E(nom())}</b><small>${E(ses.user.email)}</small></div>`:'<div><b>Abogado de Bolsillo</b><small>No ha iniciado sesión</small></div>';
+ $('ml').innerHTML='<a href="#nueva">Nueva consulta</a><a href="#mis-consultas">Mis consultas'+(n?`<span class="nro">${n}</span>`:'')+'</a><a href="#mi-perfil">Mi perfil</a><a href="privacidad/">Política de privacidad</a>'+(ses?'<button type="button" id="salir">Cerrar sesión</button>':'<button type="button" data-goo>Continuar con Google</button>');
+ if(ses)$('salir').onclick=()=>{$('menu').close();sb.auth.signOut()};
+ const q=$('cuenta');q.hidden=!listo;
+ if(!ses)q.innerHTML=(borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':'')+'<p><b>¿Quiere guardar sus consultas y ver aquí la respuesta?</b> Entre con Google antes de escribir. También puede consultar sin cuenta.</p><button type="button" data-goo>Continuar con Google</button>';
+ else if(previa)q.innerHTML=(casos.some(c=>c.respuesta)?'<h2>Ya usó su orientación gratis</h2><p>Su consulta y la respuesta están en <a href="#mis-consultas">Mis consultas</a>.</p>':'<h2>Su consulta está en revisión</h2><p>Puede seguirla en <a href="#mis-consultas">Mis consultas</a>. Ahí verá también la respuesta.</p>')+(casos.some(c=>c.respuesta)?`<p>Si necesita que le ayude con su caso, escríbame.</p>${waBtn(casos.find(c=>c.respuesta).carpeta.slice(0,8).toUpperCase())}`:'');
+ else{let no=0;try{no=localStorage.getItem('sin-foto')}catch{}
+  if(avaDe()||no)q.hidden=true;
+  else{q.innerHTML=`<h2>Le damos la bienvenida, ${E(nom().split(/\s+/)[0])}</h2><p>Elija una foto para su perfil.</p>${elegir('f1')}<button type="button" id="nof">Ahora no</button>`;$('nof').onclick=()=>{try{localStorage.setItem('sin-foto','1')}catch{}q.hidden=true}}}
+ $('lista').innerHTML=!listo?'<p>Cargando…</p>':!ses?pedir('Entre con su cuenta para ver las consultas que ha hecho y sus respuestas.'):fallo?'<p class="err">No se pudieron cargar sus consultas. Recargue la página.</p>':!n?'<div class="cta"><p>Todavía no ha hecho consultas con esta cuenta. La primera es gratis.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>':casos.map((c,i)=>{const k=c.carpeta.slice(0,8).toUpperCase();return `<details class="caso"${i?'':' open'}><summary><span><b>${E(c.materia)}</b><small>${fecha(c)} · Código ${k}</small></span><span class="st">${ESTADO[c.estado]}</span></summary><h3>Lo que usted escribió</h3><p class="rel">${E(c.relato)}</p>`+(c.respuesta?`<h3>Respuesta del abogado</h3><p class="rel">${E(c.respuesta)}</p>`:c.estado==='nueva'?'<p class="warn">Recibirá la respuesta en un máximo de 2 días hábiles.</p>':'')+(c.monto?`<h3>Propuesta</h3><p>${E(c.servicio)}: <b>$${Number(c.monto).toLocaleString('es-CL')}</b></p>`:'')+(c.respuesta?`<p class="warn">Su orientación gratis terminó. Si necesita que le ayude con su caso, escríbame.<br><br>${waBtn(k)}</p>`:'')+'</details>'}).join('');
+ $('perf').innerHTML=!listo?'<p>Cargando…</p>':!ses?pedir('Entre con su cuenta para ver su perfil.'):`<div class="cta"><div class="yo">${cara(84)}<div><b>${E(nom())}</b><small>${E(ses.user.email)}</small></div></div><h2>Elija su foto</h2>${elegir('f2')}</div><div class="cta"><h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus consultas, las respuestas y sus documentos. Solo se conservan los casos pagados, como respaldo del trabajo profesional.</p><button type="button" id="elc">Eliminar mi cuenta</button><div class="warn" id="elp" hidden><b>¿Eliminar su cuenta?</b><p>No se puede deshacer.</p><p class="err" id="ele" role="alert"></p><div class="row"><button type="button" id="els">Sí, eliminar</button><button type="button" id="eln">Cancelar</button></div></div></div>`;
+ if(ses&&listo){
+  $('elc').onclick=()=>{$('elc').hidden=true;$('elp').hidden=false;$('eln').focus()};$('eln').onclick=()=>{$('elp').hidden=true;$('elc').hidden=false;$('elc').focus()};
+  $('els').onclick=async()=>{const b=$('els');b.disabled=true;b.textContent='Eliminando…';$('ele').textContent='';
+   try{if(fallo)throw 0;
+    for(const c of casos.filter(c=>c.estado!=='pagada')){const d=await sb.storage.from('documentos').list(c.carpeta);if(d.error)throw d.error;if(d.data.length){const q=await sb.storage.from('documentos').remove(d.data.map(x=>c.carpeta+'/'+x.name));if(q.error)throw q.error}}
+    const z=await sb.rpc('eliminar_mi_cuenta');if(z.error)throw z.error;
+    borrada=true;$('form').reset();comunas();vista();$('ok').hidden=true;try{localStorage.removeItem('sin-foto')}catch{}await sb.auth.signOut({scope:'local'});ses=null;await cuenta();location.hash='#nueva';
+   }catch{$('ele').textContent='No se pudo eliminar. Intente de nuevo o escriba a abg.danielmamani@gmail.com.';b.disabled=false;b.textContent='Sí, eliminar'}}}
+ verForm()}
+async function cuenta(){
+ if(!ses){casos=[];fallo=previa=false;listo=true;return pintar()}
  const {data,error}=await sb.from('consultas').select('carpeta,creada,materia,relato,estado,respuesta,servicio,monto,nombre,celular,region,comuna').eq('usuario',ses.user.id).order('creada',{ascending:false});
- const l=data||[],u=l[0];previa=l.some(c=>c.estado!=='rechazada');
- q.innerHTML=`<p>Sesión de <b>${E(ses.user.email)}</b></p>`+(error?'<p class="err">No se pudieron cargar sus consultas. Recargue la página.</p>':'')+(l.length?'<h2>Mis consultas</h2>':'')+l.map(c=>{const k=c.carpeta.slice(0,8).toUpperCase();return `<div class="caso"><b>${E(c.materia)}, ${new Date(c.creada).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/-/g,'/')}</b> <small>Código ${k}</small><p class="st">${ESTADO[c.estado]}</p><details><summary>Lo que usted escribió</summary><p class="rel">${E(c.relato)}</p></details>`+(c.respuesta?`<h3>Respuesta del abogado</h3><p class="rel">${E(c.respuesta)}</p>`:c.estado==='nueva'?'<p>Recibirá la respuesta en un máximo de 2 días hábiles.</p>':'')+(c.monto?`<p><b>Propuesta:</b> ${E(c.servicio)}, $${Number(c.monto).toLocaleString('es-CL')}</p>`:'')+(c.respuesta?`<p class="warn">Su orientación gratis terminó. Si necesita que lo ayude con su caso, escríbame.<br><br>${waBtn(k)}</p>`:'')+'</div>'}).join('')+'<div class="row"><button type="button" id="salir">Cerrar sesión</button><button type="button" id="elc">Eliminar mi cuenta</button></div><div class="warn" id="elp" hidden><b>¿Eliminar su cuenta?</b><p>Se borrarán su cuenta, sus consultas, las respuestas y sus documentos. Solo se conservan los casos pagados, como respaldo del trabajo profesional. No se puede deshacer.</p><p class="err" id="ele" role="alert"></p><div class="row"><button type="button" id="els">Sí, eliminar</button><button type="button" id="eln">Cancelar</button></div></div>';
- $('salir').onclick=()=>sb.auth.signOut();
- $('elc').onclick=()=>{$('elp').hidden=false;$('elp').scrollIntoView({block:'center'})};$('eln').onclick=()=>{$('elp').hidden=true};
- $('els').onclick=async()=>{const b=$('els');b.disabled=true;b.textContent='Eliminando…';$('ele').textContent='';
-  try{if(error)throw error;
-   for(const c of l.filter(c=>c.estado!=='pagada')){const d=await sb.storage.from('documentos').list(c.carpeta);if(d.error)throw d.error;if(d.data.length){const q=await sb.storage.from('documentos').remove(d.data.map(x=>c.carpeta+'/'+x.name));if(q.error)throw q.error}}
-   const z=await sb.rpc('eliminar_mi_cuenta');if(z.error)throw z.error;
-   borrada=true;$('form').reset();comunas();vista();$('ok').hidden=true;await sb.auth.signOut({scope:'local'});ses=null;await cuenta();$('cuenta').scrollIntoView({block:'center'});
-  }catch{$('ele').textContent='No se pudo eliminar. Intente de nuevo o escriba a abg.danielmamani@gmail.com.';b.disabled=false;b.textContent='Sí, eliminar'}};
+ if(!ses)return;
+ casos=data||[];fallo=!!error;listo=true;const u=casos[0];previa=casos.some(c=>c.estado!=='rechazada');
  if(!$('correo').value)$('correo').value=ses.user.email;
  if(!$('nombre').value)$('nombre').value=u?.nombre||ses.user.user_metadata?.full_name||'';
  if(u&&!$('region').value){$('fono').value=u.celular||'';$('region').value=u.region;comunas();$('comuna').value=u.comuna}
- verForm()}
+ pintar()}
 const CAMPOS=['contra','relato','nombre','correo','fono'];
 if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js?v=4ec3b7e8';t.onload=()=>{sb=supabase.createClient(URL_,KEY,{auth:{storageKey:'consultas-cliente',flowType:'pkce'}});
  try{const b=JSON.parse(sessionStorage.getItem('borrador'));sessionStorage.removeItem('borrador');if(b)CAMPOS.forEach(i=>{if(b[i])$(i).value=b[i]});vista()}catch{}
  let ult;const pon=s=>{const id=s?.user?.id??null;ses=s;if(id===ult)return;ult=id;setTimeout(cuenta)};
  sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};document.head.append(t)}
+ruta();pintar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/consultas/sw.js',{scope:'/consultas/'}).catch(()=>{});
 let carpeta=null,enviando=false;
 $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)return;
@@ -83,6 +132,6 @@ $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)retu
   $('cod').textContent=cod;$('cor').textContent=correo;
   if(mal.length){$('mal').hidden=false;$('mal').textContent='No se pudieron subir estos archivos: '+mal.join(', ')+'. Envíelos a abg.danielmamani@gmail.com e indique su código.'}
   $('form').reset();comunas();vista();carpeta=null;$('form').hidden=true;ok.hidden=false;ok.focus();if(ses)await cuenta();ok.scrollIntoView();
- }catch(x){$('err').textContent=x.message==='previa'?'Ya usó su orientación gratis. Revise sus consultas al comienzo de la página.':x.message==='limite'?'Se alcanzó el máximo de consultas por ahora. Intente mañana o escriba a abg.danielmamani@gmail.com.':'No se pudo enviar. Su texto sigue aquí: intente de nuevo o escriba a abg.danielmamani@gmail.com.'}
+ }catch(x){$('err').textContent=x.message==='previa'?'Ya usó su orientación gratis. Revise Mis consultas en el menú.':x.message==='limite'?'Se alcanzó el máximo de consultas por ahora. Intente mañana o escriba a abg.danielmamani@gmail.com.':'No se pudo enviar. Su texto sigue aquí: intente de nuevo o escriba a abg.danielmamani@gmail.com.'}
  enviando=false;$('env').disabled=false;$('env').textContent='Enviar consulta gratis'};
 }

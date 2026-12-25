@@ -5,8 +5,10 @@
 <meta name="description" content="Orientación legal por escrito. La primera consulta es gratis.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a2b4c">
-<link rel="stylesheet" href="estilo.css?v=e1e73201"></head><body>
-<main id="cli">
+<link rel="stylesheet" href="estilo.css?v=51212f9e"></head><body>
+<header class="bar"><div class="w"><button type="button" id="mb" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><b>Abogado de Bolsillo</b><div id="quien"></div></div></header>
+<dialog id="menu" aria-label="Menú"><div class="mt"><div id="mq"></div><button type="button" id="mc" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav id="ml"></nav></dialog>
+<main id="cli"><div id="v-consulta">
 <div class="hero"><div class="w"><b>Daniel Mamani Quispe, abogado</b><h1>Cuénteme su problema legal</h1><p>La primera orientación es gratis y por escrito. Si después necesita más ayuda, sabrá el precio antes de decidir.</p></div></div>
 <div class="w grid"><div>
 <section class="cta" id="cuenta" hidden></section>
@@ -25,5 +27,7 @@
 </form><section class="ok" id="ok" hidden tabindex="-1"></section></div>
 <aside><h2>Cómo funciona</h2><ol><li>Usted cuenta su caso en este formulario.</li><li>Lo reviso y le respondo por correo en un máximo de 2 días hábiles.</li><li>Si su caso requiere más trabajo, recibe una propuesta con el precio. Usted decide si la acepta.</li></ol>
 <h2>Qué incluye gratis</h2><p>Una respuesta escrita por persona, con una explicación general de su situación y los pasos posibles.</p><h2>Qué se cobra aparte</h2><p>Reuniones, redacción de escritos, revisión extensa de documentos y representación en juicio.</p><h2>¿Dónde atiendo?</h2><p>La orientación por escrito es para todo Chile. La representación en juicio depende del lugar y se conversa caso a caso.</p><p>Si el formulario falla, escriba a abg.danielmamani@gmail.com.</p><p><small>Todo lo que escriba queda cubierto por el secreto profesional.</small></p></aside></div>
-</main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
-<script src="app.js?v=945fa41c"></script></body></html>
+</div>
+<section id="v-mis" class="w vis" hidden><h1>Mis consultas</h1><div id="lista"></div></section>
+<section id="v-perfil" class="w vis" hidden><h1>Mi perfil</h1><div id="perf"></div></section></main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
+<script src="app.js?v=39fdadd1"></script></body></html>
