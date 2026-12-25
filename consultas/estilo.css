@@ -77,3 +77,5 @@ aside{padding-top:84px}aside ol{padding-left:22px;margin:0 0 26px}aside li{margi
 .vh{display:flex;align-items:baseline;gap:8px}.vh i{width:14px;height:14px;border-radius:50%;background:#d3202c;align-self:center}.vh i.paused{background:var(--mute)}.vh b{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}.vh span{color:var(--mute)}
 @media (prefers-reduced-motion:no-preference){.vh i.recording{animation:late 1.2s ease-in-out infinite}@keyframes late{50%{opacity:.25}}}
 .vl{height:14px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:12px}.vl i{display:block;height:100%;width:0;background:var(--act)}.vl.fin i{background:#d3202c}.vm{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}.vs{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.vh b.fin{animation:avisa 1s ease-in-out infinite}@keyframes avisa{50%{opacity:.2}}}.fd .err:empty{display:none}.fd small{display:block;margin-top:5px}
+.cta .fd,.cta form.fd{border:0;padding:0;margin:0;background:none;box-shadow:none}
