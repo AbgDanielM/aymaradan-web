@@ -50,7 +50,7 @@ async function cuenta(){const q=$('cuenta');q.hidden=false;
  if(u&&!$('region').value){$('fono').value=u.celular||'';$('region').value=u.region;comunas();$('comuna').value=u.comuna}
  verForm()}
 const CAMPOS=['contra','relato','nombre','correo','fono'];
-if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js';t.onload=()=>{sb=supabase.createClient(URL_,KEY,{auth:{storageKey:'consultas-cliente',flowType:'pkce'}});
+if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js?v=4ec3b7e8';t.onload=()=>{sb=supabase.createClient(URL_,KEY,{auth:{storageKey:'consultas-cliente',flowType:'pkce'}});
  try{const b=JSON.parse(sessionStorage.getItem('borrador'));sessionStorage.removeItem('borrador');if(b)CAMPOS.forEach(i=>{if(b[i])$(i).value=b[i]});vista()}catch{}
  let ult;const pon=s=>{const id=s?.user?.id??null;ses=s;if(id===ult)return;ult=id;setTimeout(cuenta)};
  sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};document.head.append(t)}
