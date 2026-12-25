@@ -67,7 +67,10 @@ const cajaAvisos=perfil=>avE==='off'?`<p>Reciba un aviso en este equipo cuando e
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-av]');if(!b)return;b.disabled=true;
  try{b.dataset.av==='1'?await activar():await apagar();pintar()}catch{b.disabled=false;b.nextElementSibling.textContent='No se pudo cambiar. Intente de nuevo.'}});
 // Calculadora de finiquito. Reglas: Codigo del Trabajo arts. 67, 73, 159, 161, 162, 163, 172; Ley 19.728 art. 13
-const UF_=41678.5,UF_F='31/12/2026',DIA=864e5; // UF para pagos de enero de 2027. Actualizar cada mes
+const DIA=864e5;let UFS=[['2026-11-30',41439.89],['2026-12-31',41678.5]]; // Respaldo: la tabla uf de la base se actualiza sola cada dia
+// Art. 172: UF del ultimo dia del mes anterior al pago. Se paga despues del termino, y no antes de hoy
+const ufPara=(fin,hoy)=>{const p=new Date(Math.max(+mas(fd(fin),1),+fd(hoy))),k=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),0)).toISOString().slice(0,10),L=[...UFS].sort((a,b)=>a[0]<b[0]?-1:1);return L.filter(x=>x[0]<=k).pop()||L[0]};
+const ufTraer=()=>fetch(URL_+'/rest/v1/uf?select=dia,valor&order=dia.desc&limit=24',{headers:{apikey:KEY}}).then(r=>r.ok?r.json():[]).then(j=>{if(j.length)UFS=j.map(x=>[x.dia,+x.valor])}).catch(()=>{});
 const fd=s=>{const [a,m,d]=s.split('-').map(Number);return new Date(Date.UTC(a,m-1,d))},mas=(f,n)=>new Date(+f+n*DIA);
 const diff=(a,b)=>{let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();const en=k=>{const t=a.getUTCMonth()+k,u=new Date(Date.UTC(a.getUTCFullYear(),t+1,0)).getUTCDate();return new Date(Date.UTC(a.getUTCFullYear(),t,Math.min(a.getUTCDate(),u)))};if(en(m)>b)m--;return {m,d:Math.round((b-en(m))/DIA),desde:en(m-m%12)}};
 function feriados(y){const D=(m,d)=>new Date(Date.UTC(y,m-1,d)),L=[D(1,1),D(5,1),D(5,21),D(7,16),D(8,15),D(9,18),D(9,19),D(11,1),D(12,8),D(12,25)];
@@ -79,7 +82,7 @@ function feriados(y){const D=(m,d)=>new Date(Date.UTC(y,m-1,d)),L=[D(1,1),D(5,1)
 function corridos(fin,h){let c=0,x=mas(fin,1),y=0,F;h=Math.round(h*1e4)/1e4;while(h>1e-6){if(y!==x.getUTCFullYear())F=feriados(y=x.getUTCFullYear());const w=x.getUTCDay();if(w===0||w===6||F.has(+x))c++;else{const t=Math.min(1,h);c+=t;h-=t}x=mas(x,1)}return Math.round(c*1e4)/1e4}
 function finiquito(o){ // o: tipo, causa, ini, fin, sueldo, aviso, pend, extremo, pagado, afc, uf
  const ini=fd(o.ini),fin=fd(o.fin),t=diff(ini,mas(fin,1)),L=[],N=[],base=Math.min(o.sueldo,90*o.uf);let ind=0;
- const usaBase=()=>{if(o.sueldo>base&&!N.some(x=>x.startsWith('Se aplicó')))N.push(`Se aplicó el tope legal de 90 UF para las indemnizaciones, con la UF en ${pesos(o.uf)}.`)};
+ const usaBase=()=>{if(o.sueldo>base&&!N.some(x=>x.startsWith('Se aplicó')))N.push(`Se aplicó el tope legal de 90 UF para las indemnizaciones, con la UF del ${o.ufd} ($${num(o.uf)}).`)};
  if(!o.pagado){const pri=new Date(Date.UTC(fin.getUTCFullYear(),fin.getUTCMonth(),1)),ult=mas(fin,1).getUTCDate()===1,n=ini>pri?Math.round((fin-ini)/DIA)+1:ult?30:Math.min(30,fin.getUTCDate());L.push([`Días trabajados del último mes (${n})`,o.sueldo/30*n])}
  const r=diff(t.desde,mas(fin,1)),an=o.extremo?20:15,pr=an/12*(r.m+r.d/30),hab=pr+o.pend,cor=corridos(fin,hab);
  L.push([`Vacaciones: ${num(hab)} días hábiles, que equivalen a ${num(cor)} corridos`,o.sueldo/30*cor]);
@@ -99,7 +102,7 @@ function calcVer(){const t=$('kt').value,p=PUB[t];$('kl').hidden=!t||!!p;$('kr')
  else if(t){const c=$('kc'),v=c.value;c.innerHTML='<option value="">Elija una opción</option>'+Object.entries(CAU).filter(([,x])=>x[1].includes(t)).map(([k,x])=>`<option value="${k}">${x[0]}</option>`).join('');c.value=v;if(c.selectedIndex<0)c.value='';calcCau()}}
 function calcCau(){const c=$('kc').value;$('kav').hidden=!c.startsWith('empresa');$('kaf').hidden=!(c==='empresa'||c==='obra')}
 const plata=i=>+$(i).value.replace(/\D/g,'')||0;
-function uiCalc(){
+function uiCalc(){ufTraer();
  $('kt').innerHTML='<option value="">Elija una opción</option>'+Object.entries(TIPOS).map(([k,x])=>`<option value="${k}">${x}</option>`).join('');
  $('kt').onchange=calcVer;$('kc').onchange=calcCau;for(const i of ['ks','ka'])$(i).oninput=e=>{const n=plata(i);e.target.value=n?n.toLocaleString('es-CL'):''};
  $('kform').onsubmit=e=>{e.preventDefault();const t=$('kt').value,c=$('kc').value,pd=$('kp').value.replace(',','.'),x=[];
@@ -108,7 +111,8 @@ function uiCalc(){
   if(plata('ks')<1000)x.push('escriba su sueldo mensual');if(pd&&!(+pd>=0&&+pd<=200))x.push('revise los días de vacaciones pendientes');
   $('ke').textContent=x.length?'Falta algo: '+x.join('; ')+'.':'';if(x.length){$('kr').innerHTML='';return}
   if(c==='obra'&&$('ki').value<'2022-01-01'){$('kr').innerHTML='<div class="cta"><h2>Su caso necesita revisión</h2><p>En los contratos por obra anteriores a 2022, los días de indemnización cambian según la fecha. Esta calculadora no los cubre.</p><button type="button" class="p" data-kc="Mi contrato por obra o faena empezó antes de 2022 y quiero saber cuánto me corresponde. ">Consultar por mi caso</button></div>';$('kr').scrollIntoView();return}
-  const r=finiquito({tipo:t,causa:c==='empresa2'?'empresa':c,ini:$('ki').value,fin:$('kf').value,sueldo:plata('ks'),aviso:$('kv').checked,pend:+pd||0,extremo:$('kx').checked,pagado:$('kg').checked,afc:$('kaf').hidden?0:plata('ka'),uf:UF_});
+  const uf=ufPara($('kf').value,new Date().toLocaleDateString('en-CA',{timeZone:'America/Santiago'}));
+  const r=finiquito({tipo:t,causa:c==='empresa2'?'empresa':c,ini:$('ki').value,fin:$('kf').value,sueldo:plata('ks'),aviso:$('kv').checked,pend:+pd||0,extremo:$('kx').checked,pagado:$('kg').checked,afc:$('kaf').hidden?0:plata('ka'),uf:uf[1],ufd:uf[0].split('-').reverse().join('/')});
   if(NOTA[c])r.N.unshift(NOTA[c]);if(t==='casa')r.N.push('Además, puede retirar el fondo que su empleador debió aportar cada mes a su AFP (indemnización a todo evento).');
   const cl=s=>s.split('-').reverse().join('/'),res=`Usé la calculadora de finiquito. ${TIPOS[t]}, del ${cl($('ki').value)} al ${cl($('kf').value)}. Término: ${CAU[c][0]}. Sueldo mensual: ${pesos(plata('ks'))}. Resultado estimado: ${pesos(r.total)}. Mi duda es: `;
   $('kr').innerHTML=`<div class="cta" tabindex="-1" id="kres"><h2>Finiquito estimado</h2><p class="tot">${pesos(r.total)}</p><table class="det"><tbody>${r.L.map(([a,b])=>`<tr><th scope="row">${E(a)}</th><td>${pesos(b)}</td></tr>`).join('')}</tbody></table>${r.N.map(n=>`<p>${E(n)}</p>`).join('')}<p class="warn"><b>Es una estimación en montos brutos.</b> No incluye descuentos de AFP y salud sobre los días trabajados, sueldos atrasados, horas extra, bonos ni deudas. Antes de firmar, puede dejar escrito que se reserva derechos.</p><button type="button" class="p" data-kc="${E(res)}">Consultar por este finiquito</button></div>`;
