@@ -26,7 +26,7 @@ fieldset{border:0;padding:0;margin:0 0 30px}legend{font-size:21px;font-weight:70
 .mat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
 .mat label,.yn label{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:2px 8px;align-items:start}.mat small{grid-column:2}
 label:has(input:checked):not(.chk){border-color:var(--act);background:var(--soft)}input[type=radio],input[type=checkbox]{accent-color:var(--act);width:18px;height:18px;margin:3px 0 0}
-.yn{display:flex;gap:10px;flex-wrap:wrap}.chk{display:grid;grid-template-columns:26px 1fr;margin-bottom:12px}
+.yn{display:flex;gap:10px;flex-wrap:wrap}.chk,.f label.chk{display:grid;grid-template-columns:26px 1fr;margin-bottom:12px}
 .warn{background:var(--soft);border-radius:8px;padding:14px 16px;margin:0 0 16px}.err{color:var(--bad);font-weight:600}
 aside{padding-top:84px}aside ol{padding-left:22px;margin:0 0 26px}aside li{margin-bottom:12px}aside li::marker{font-weight:700;color:var(--act)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}aside{padding-top:0}}
