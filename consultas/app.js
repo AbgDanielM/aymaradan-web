@@ -71,8 +71,8 @@ let carpeta=null,enviando=false,sb=null,ses=null,previa=false,borrada=false;
 const ESTADO={nueva:'En revisión',respondida:'Respondida',propuesta:'Respondida, con propuesta',pagada:'En atención',rechazada:'No fue posible tomarla'};
 const waBtn=(c,m='ya recibí mi orientación en la página')=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, '+m+'. Mi código es '+c+'.')}">Escribir por WhatsApp</a><small class="pz">Respondo los mensajes en un máximo de 1 día hábil.</small>`:'Escriba a abg.danielmamani@gmail.com.';
 // Guias: cada una {id, titulo, materia, resumen, pasos:[[titulo, texto o lista]], ojo, fuentes:[[nombre, enlace]], revisada:'dd/mm/aaaa'}
-// Sueldo minimo (18 a 65 años). Se reajusta en enero de 2027: cambiar los dos datos juntos
-const IMM=553553,IMM_F='vigente hasta el 31/12/2026. En enero de 2027 se reajusta, y estos montos también';
+// Sueldo minimo (18 a 65 años). Se reajusta en enero de 2027: cambiar los tres datos juntos (IMM65: menores de 18 y mayores de 65)
+const IMM=553553,IMM65=412938,IMM_F='vigente hasta el 31/12/2026. En enero de 2027 se reajusta, y estos montos también';
 const im=p=>'$'+Math.round(IMM*p/100).toString().replace(/\B(?=(\d{3})+$)/g,'.');
 const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materia:'Civil · 1 minuto de lectura',
  resumen:'Se puede, pero solo una vez en la vida.',
@@ -95,7 +95,7 @@ const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materi
   ['Pregunte por la compensación económica','Puede corresponderle si dejó de trabajar, o trabajó menos, por cuidar a los hijos o la casa. Debe pedirse en el mismo juicio.']],
  ojo:'Con el divorcio se pierden la herencia y la pensión entre los cónyuges. Los derechos de los hijos no cambian. Si pide el divorcio sin acuerdo y dejó de pagar alimentos pudiendo hacerlo, pueden rechazarlo.',
  fuentes:[['Ley 19.947','https://www.bcn.cl/leychile/navegar?idNorma=225128'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'},
-{id:'pension-de-alimentos',titulo:'Pensión de alimentos',materia:'Familia · 1 minuto de lectura',
+{id:'pension-de-alimentos',calc:['Calcular la pensión','#pension'],titulo:'Pensión de alimentos',materia:'Familia · 1 minuto de lectura',
  resumen:'Es el dinero que el padre o la madre debe pagar cada mes para mantener a sus hijos.',
  pasos:[
   ['Si quien paga gana el sueldo mínimo','El sueldo mínimo bruto es de '+im(100)+'. Con ese sueldo, esto es lo que corresponde, en general, por hijos menores de edad:',[['Hijos','Por cada uno','Total al mes'],['1 hijo',im(40),im(40)],['2 hijos',im(25),im(50)]]],
@@ -112,7 +112,7 @@ const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materi
 function pintarGuias(){
  const id=location.hash.startsWith('#guia/')?location.hash.slice(6):null,g=GUIAS.find(x=>x.id===id);
  $('gt').textContent=g?g.titulo:'Guías en palabras simples';
- $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p><ol class="pasos">${g.pasos.map(([t,x,b])=>`<li><b>${E(t)}</b>${Array.isArray(x)?`<ul>${x.map(y=>`<li>${E(y)}</li>`).join('')}</ul>`:`<p>${E(x)}</p>`}${b?`<table class="tg">${b.map((f,i)=>`<tr>${f.map((c,j)=>i&&j?`<td>${E(c)}</td>`:`<th scope="${i?'row':'col'}">${E(c)}</th>`).join('')}</tr>`).join('')}</table>`:''}</li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
+ $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p>${g.calc?`<p><a class="bt" href="${g.calc[1]}">${E(g.calc[0])}</a></p>`:''}<ol class="pasos">${g.pasos.map(([t,x,b])=>`<li><b>${E(t)}</b>${Array.isArray(x)?`<ul>${x.map(y=>`<li>${E(y)}</li>`).join('')}</ul>`:`<p>${E(x)}</p>`}${b?`<table class="tg">${b.map((f,i)=>`<tr>${f.map((c,j)=>i&&j?`<td>${E(c)}</td>`:`<th scope="${i?'row':'col'}">${E(c)}</th>`).join('')}</tr>`).join('')}</table>`:''}</li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
  :'<p>Trámites y derechos explicados paso a paso, sin lenguaje difícil.</p>'+(GUIAS.length?GUIAS.map(x=>`<a class="guia" href="#guia/${x.id}"><b>${E(x.titulo)}</b><small>${E(x.materia)}</small></a>`).join(''):`<div class="cta"><h2>Próximamente</h2><p>Mientras tanto, puede preguntar por su caso. Tiene una consulta gratis al mes.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`)}
 // Avisos en el celular, solo para clientes con cuenta
 const PUEDE='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -186,7 +186,53 @@ function uiCalc(){ufTraer();
   const cl=s=>s.split('-').reverse().join('/'),res=`Usé la calculadora de finiquito. ${TIPOS[t]}, del ${cl($('ki').value)} al ${cl($('kf').value)}. Término: ${CAU[c][0]}. Sueldo mensual: ${pesos(plata('ks'))}. Resultado estimado: ${pesos(r.total)}. Mi duda es: `;
   $('kr').innerHTML=`<div class="cta" tabindex="-1" id="kres"><h2>Finiquito estimado</h2><p class="tot">${pesos(r.total)}</p><table class="det"><tbody>${r.L.map(([a,b])=>`<tr><th scope="row">${E(a)}</th><td>${pesos(b)}</td></tr>`).join('')}</tbody></table>${r.N.map(n=>`<p>${E(n)}</p>`).join('')}<p class="warn"><b>Es una estimación en montos brutos.</b> No incluye descuentos de AFP y salud sobre los días trabajados, sueldos atrasados, horas extra, bonos ni deudas. Antes de firmar, puede dejar escrito que se reserva derechos.</p><button type="button" class="p" data-kc="${E(res)}">Consultar por este finiquito</button></div>`;
   $('kres').focus({preventScroll:true});$('kr').scrollIntoView({block:'start'})};
- document.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;$('m0').checked=$('pes').checked=true;if(!$('relato').value.trim())$('relato').value=b.dataset.kc;vista();location.hash='#nueva'})}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;$('m'+(b.dataset.km||0)).checked=$('pes').checked=true;if(!$('relato').value.trim())$('relato').value=b.dataset.kc;vista();location.hash='#nueva'})}
+// Pension de alimentos: Ley 14.908 arts. 3 (40% un hijo; 30% por cada uno si son dos o mas) y 7 (tope 50% de las rentas)
+function pension(h,ing,imm){const min=Math.round(imm*(h===1?.4:.3*h)),tope=ing==null?null:Math.round(ing/2);return {min,tope,baja:tope!=null&&tope<min,ref:tope!=null&&tope<min?tope:min}}
+function uiPens(){$('nh').innerHTML='<option value="">Elija una opción</option>'+Array.from({length:8},(_,i)=>`<option value="${i+1}">${i+1} ${i?'hijos':'hijo'}</option>`).join('');
+ const lim=()=>{$('nr').innerHTML='';$('nerr').textContent='';$('nsf').hidden=$('nt').value!=='otro'};
+ $('nform').onchange=lim;$('ns').oninput=e=>{const n=plata('ns');e.target.value=n?n.toLocaleString('es-CL'):'';$('nr').innerHTML=''};
+ $('nform').onsubmit=e=>{e.preventDefault();const h=+$('nh').value,t=$('nt').value,x=[],may=$('ne').checked,imm=may?IMM65:IMM;
+  if(!h)x.push('elija cuántos hijos son');if(!t)x.push('elija cuánto gana quien paga');if(t==='otro'&&plata('ns')<1000)x.push('escriba el ingreso mensual');
+  $('nerr').textContent=x.length?'Falta algo: '+x.join('; ')+'.':'';$('nr').innerHTML='';if(x.length)return;
+  const ing=t==='min'?imm:t==='otro'?plata('ns'):null,r=pension(h,ing,imm),c=h===1?'por 1 hijo':`por ${h} hijos`,regla=h===1?`40% del sueldo mínimo (${pesos(imm)})`:`30% del sueldo mínimo (${pesos(imm)}) por cada hijo`,N=[];
+  if(r.baja)N.push(`La regla general sería ${pesos(r.min)}: ${regla}. Pero la pensión no debe pasar de la mitad de lo que gana quien paga, salvo razones especiales. Por eso baja a ${pesos(r.tope)}.`);
+  else{N.push(`Es el mínimo que fija la ley: ${regla}.`);if(r.tope!=null&&r.tope>r.min)N.push(`El juez puede fijar más, según los gastos de los hijos y los ingresos de ambos padres. En general, el máximo sería ${pesos(r.tope)}, la mitad de lo que gana.`)}
+  if(t==='nose')N.push('Si gana más del mínimo, la pensión puede ser mayor. En el juicio se le puede exigir que informe sus ingresos. Si gana poco, el tope es la mitad de sus ingresos.');
+  if(t==='sin')N.push('No tener trabajo no elimina la obligación: la ley supone que puede pagar. Pero puede demostrar que no tiene medios y pedirle al juez que rebaje el monto.');
+  if($('no').checked)N.push('Como también paga por otros hijos, el juez debe cuidar un reparto equitativo entre todos. El monto puede cambiar.');
+  const res=`Usé la calculadora de pensión de alimentos ${c}. Quien paga: ${t==='otro'?'gana '+pesos(ing):t==='min'?'gana el sueldo mínimo':t==='sin'?'no tiene trabajo':'no sé cuánto gana'}. Resultado estimado: ${pesos(r.ref)} al mes. Mi duda es: `;
+  $('nr').innerHTML=`<div class="cta" tabindex="-1" id="nres"><h2>${r.baja?'Monto estimado':'Mínimo estimado'} ${c}</h2><p class="tot">${pesos(r.ref)}</p><p>al mes${h>1?`, cerca de ${pesos(Math.floor(r.ref/h))} por cada uno`:''}</p>${N.map(n=>`<p>${E(n)}</p>`).join('')}<p class="warn"><b>Es una estimación.</b> El monto final lo fija el juez o el acuerdo de ambos padres. Se usó el sueldo mínimo ${E(IMM_F)}.</p><button type="button" class="p" data-kc="${E(res)}" data-km="2">Consultar por esta pensión</button><p style="margin-top:16px"><a href="#guia/pension-de-alimentos">Leer la guía de pensión de alimentos</a></p></div>`;
+  $('nres').focus({preventScroll:true});$('nr').scrollIntoView({block:'start'})}}
+// Herencia sin testamento: Codigo Civil arts. 984, 986, 988 a 992 y 995; Ley 20.830 art. 16
+function herencia(o){ // o: c (conyuge o conviviente), n hijos vivos, m hijos fallecidos con hijos, p padres, a abuelos, h hermanos, d medios hermanos
+ const L=[],t=o.n+o.m,add=(k,q,u)=>{if(q>0&&u>0)L.push([k,q,u])};
+ if(t){let cy=o.c?(t===1?.5:Math.max(.25,2/(t+2))):0;const h=(1-cy)/t;add('c',1,cy);add('n',o.n,h);add('m',o.m,h);return L}
+ const as=o.p?['p',o.p]:o.a?['a',o.a]:null;
+ if(o.c){add('c',1,as?2/3:1);if(as)add(as[0],as[1],1/3/as[1]);return L}
+ if(as){add(as[0],as[1],1/as[1]);return L}
+ const s=2*o.h+o.d;if(s){add('h',o.h,2/s);add('d',o.d,1/s)}return L}
+function uiHere(){const ops=(k,a)=>$(k).innerHTML=(a?'<option value="">Elija una opción</option>':'')+Array.from({length:k==='ha'?5:13},(_,i)=>`<option value="${i}">${i||'Ninguno'}</option>`).join('');
+ ops('hn',1);ops('hm');ops('ha');ops('hh');ops('hd');
+ const sig=()=>{const c=$('hc').value,n=$('hn').value,sin=n!==''&&+n+ +$('hm').value===0,p=$('hpa').value;$('hrf').hidden=c!=='cony';$('hpf').hidden=!sin;$('haf').hidden=!sin||p!=='0';$('hhf').hidden=!(sin&&p==='0'&&c==='no'&&+$('ha').value===0);
+  $('hvs').textContent=c==='cony'&&$('hr').value==='soc'?'Anote solo lo que era de quien falleció: descuente la mitad que ya es del cónyuge y las deudas.':'Reste las deudas que dejó.'};
+ $('hform').onchange=()=>{sig();$('hres0').innerHTML='';$('herr').textContent=''};
+ $('hv').oninput=e=>{const n=plata('hv');e.target.value=n?n.toLocaleString('es-CL'):'';$('hres0').innerHTML=''};
+ $('hform').onsubmit=e=>{e.preventDefault();sig();const x=[],c=$('hc').value,V=k=>+$(k).value||0;
+  if(!c)x.push('indique si dejó cónyuge o conviviente civil');if($('hn').value==='')x.push('indique cuántos hijos dejó');if(!$('hpf').hidden&&$('hpa').value==='')x.push('indique si viven sus padres');
+  $('herr').textContent=x.length?'Falta algo: '+x.join('; ')+'.':'';$('hres0').innerHTML='';if(x.length)return;
+  const o={c:c!=='no',n:V('hn'),m:V('hm'),p:$('hpf').hidden?0:V('hpa'),a:$('haf').hidden?0:V('ha'),h:$('hhf').hidden?0:V('hh'),d:$('hhf').hidden?0:V('hd')},L=herencia(o),v=plata('hv'),t=o.n+o.m,pc=u=>(Math.round(u*1e4)/100).toLocaleString('es-CL',{maximumFractionDigits:2})+'%';
+  const NB={c:()=>c==='auc'?'Conviviente civil':'Cónyuge',n:q=>q>1?`Cada hijo (son ${q})`:'Hijo',m:q=>q>1?`Los hijos de cada hijo fallecido (son ${q} grupos)`:'Los hijos del hijo fallecido, en conjunto',p:q=>q>1?'Cada padre (son 2)':'Padre o madre',a:q=>q>1?`Cada abuelo (son ${q})`:'Abuelo o abuela',h:q=>q>1?`Cada hermano (son ${q})`:'Hermano',d:q=>q>1?`Cada medio hermano (son ${q})`:'Medio hermano'},N=[];
+  if(!L.length){$('hres0').innerHTML='<div class="cta" tabindex="-1" id="hres"><h2>Heredan otros parientes</h2><p>Sin cónyuge, hijos, padres, abuelos ni hermanos, heredan los parientes más cercanos, como sobrinos, tíos o primos, hasta el sexto grado. Si no hay ninguno, hereda el Fisco.</p><button type="button" class="p" data-km="1" data-kc="Falleció un familiar sin testamento, sin cónyuge, hijos, padres ni hermanos. Mi duda es: ">Consultar por esta herencia</button></div>';$('hres').focus({preventScroll:true});$('hres0').scrollIntoView();return}
+  const cn=NB.c().toLowerCase();
+  if(o.c&&t===1)N.push(`Con un solo hijo, el ${cn} recibe lo mismo que él.`);if(o.c&&t>1)N.push(t>6?`El ${cn} nunca recibe menos del 25%. El resto se divide en partes iguales entre los hijos.`:`El ${cn} recibe el doble que cada hijo.`);
+  if(t>1)N.push('Todos los hijos heredan lo mismo, hayan nacido o no dentro de un matrimonio.');if(o.m)N.push('Los hijos de quien murió antes ocupan su lugar y se reparten su parte entre ellos.');
+  if(!t&&(o.p||o.a))N.push(o.c?`Como no hay hijos, al ${cn} le corresponden dos de cada tres partes, y a los ${o.p?'padres':'abuelos'} la parte restante.`:`Como no hay hijos, cónyuge ni conviviente civil, heredan los ${o.p?'padres':'abuelos'}.`);
+  if(o.h&&o.d)N.push('Un medio hermano recibe la mitad de lo que recibe un hermano del mismo padre y la misma madre.');if(o.h||o.d)N.push('Si un hermano murió antes y dejó hijos, ellos ocupan su lugar. Ese caso no está en este cálculo.');
+  if(c==='cony'&&$('hr').value!=='sep')N.push($('hr').value==='par'?'En la participación en los gananciales puede existir un crédito entre los cónyuges, que se calcula antes de repartir.':`${$('hr').value==='nose'?'Si estaban casados en sociedad conyugal, primero':'Primero'} se separa la mitad de los bienes de la sociedad conyugal, que ya es del cónyuge. Los porcentajes se aplican solo a lo que era de quien falleció.`);
+  const res=`Usé la calculadora de herencia. Falleció una persona sin testamento. ${o.c?NB.c()+': sí':'Sin cónyuge ni conviviente civil'}. Hijos vivos: ${o.n}${o.m?`, hijos fallecidos con descendencia: ${o.m}`:''}. Mi duda es: `;
+  $('hres0').innerHTML=`<div class="cta" tabindex="-1" id="hres"><h2>Así se reparte la herencia</h2><table class="tg"><tr><th scope="col">Heredero</th><th scope="col">Porcentaje</th>${v?'<th scope="col">Monto</th>':''}</tr>${L.map(([k,q,u])=>`<tr><th scope="row">${NB[k](q)}</th><td>${pc(u)}</td>${v?`<td>${pesos(Math.floor(v*u+1e-6))}</td>`:''}</tr>`).join('')}</table>${N.map(n=>`<p>${n}</p>`).join('')}<p class="warn"><b>Es una estimación para herencias sin testamento.</b> Si hay testamento, donaciones hechas en vida o un heredero que renuncia, el reparto cambia.</p><p>El primer paso es la <b>posesión efectiva</b>. Si no hay testamento, se pide en el Registro Civil.</p><button type="button" class="p" data-kc="${E(res)}" data-km="1">Consultar por esta herencia</button></div>`;
+  $('hres').focus({preventScroll:true});$('hres0').scrollIntoView({block:'start'})}}
 // Fotos de perfil: el cliente elige una; se guarda su nombre en los datos de su cuenta
 const TRAJE='<path d="M4 100C6 82 24 75 50 74C76 75 94 82 96 100Z" fill="#123456"/><path d="M36 73 50 100 64 73Z" fill="#fff"/><path d="M36 73 27 79 33 84 28 88 47 100H50ZM64 73 73 79 67 84 72 88 53 100H50Z" fill="#1f4d7d"/><path d="M45 77H55L57 82 53.500 86 56 100H44L46.500 86 43 82Z" fill="#d3202c"/><path d="M46.500 86H53.500L54 88.500H46Z" fill="#99121c"/><path d="M36 72 45 77 41 84 33 75ZM64 72 55 77 59 84 67 75Z" fill="#fff"/>';
 const foto_=(f,cuello,k,x,y,cabeza)=>`<rect width="100" height="100" fill="${f}"/>${cuello}${TRAJE}<g transform="translate(${x} ${y}) scale(${k})">${cabeza}</g>`;
@@ -229,7 +275,7 @@ let pend=null,prox=0,pagar=false,reloj=0; // consulta en revision, fecha de la p
 const GRATIS='Tiene una consulta gratis al mes, con respuesta por escrito. Si necesita más ayuda, sabrá el precio antes de decidir.';
 const pideDatos=()=>!!ses&&listo&&!conDatos()&&(!previa||enApp());
 // En la app instalada el registro es obligatorio: sin el no se ve nada mas
-const VV=['consulta','mis','perfil','guias','calc','reco'];let enMuro=false,sinRed=false;
+const VV=['consulta','mis','perfil','guias','calc','reco','pens','here'];let enMuro=false,sinRed=false;
 function puerta(){const m=enApp()&&(!listo||!ses||!conDatos()&&!fallo);$('mb').hidden=m;$('v-muro').hidden=!m||!!ses&&listo;
  if(m){enMuro=true;if($('fcl')&&listo&&!ses)return; // no borrar lo que se esta escribiendo
  for(const n of VV)$('v-'+n).hidden=!(ses&&listo&&n==='consulta');
@@ -250,7 +296,7 @@ function tic(){const e=$('cr');if(!e)return;const s=Math.max(0,Math.ceil((prox-D
 const cajaReloj=()=>{const f=new Date(prox),d=f.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/-/g,'/'),h=f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
  return `<h2>Su próxima consulta gratis</h2><div class="cr" id="cr" role="timer" aria-label="Disponible el ${d} a las ${h}">${['días','horas','min','seg'].map(x=>`<div><b>0</b><small>${x}</small></div>`).join('')}</div><p>Disponible el ${d} a las ${h}. Es para un problema legal distinto.</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;pagar=b.dataset.pg==='1';$('ok').hidden=true;pintar();scrollTo(0,0);$('ht').tabIndex=-1;$('ht').focus({preventScroll:true})});
-const VISTAS={'':'consulta','#mis-consultas':'mis','#mi-perfil':'perfil','#guias':'guias','#calculadora':'calc','#recomendar':'reco'};
+const VISTAS={'':'consulta','#mis-consultas':'mis','#mi-perfil':'perfil','#guias':'guias','#calculadora':'calc','#recomendar':'reco','#pension':'pens','#herencia':'here'};
 function ruta(){const x=location.hash.startsWith('#guia/')?'guias':VISTAS[location.hash]||'consulta';if(x==='guias')pintarGuias();
  for(const n of VV)$('v-'+n).hidden=n!==x;
  if($('menu').open)$('menu').close();
@@ -280,7 +326,7 @@ function pintar(){clearInterval(reloj); // barra, menu, perfil y sugerencias, se
  const n=casos.length;
  $('quien').innerHTML=ses?`<a href="#mi-perfil" aria-label="Mi perfil: ${E(nom())}"><span class="nm">${E(nom().split(/\s+/)[0])}</span>${cara()}</a>`:listo?'<button type="button" data-goo>Entrar</button>':'';
  $('mq').innerHTML=ses?`${cara(56)}<div><b>${E(nom())}</b><small>${E(ses.user.email)}</small></div>`:'<div><b>Abogado de Bolsillo</b><small>No ha iniciado sesión</small></div>';
- $('ml').innerHTML='<a href="#nueva">Nueva consulta</a><a href="#mis-consultas">Mis consultas'+(n?`<span class="nro">${n}</span>`:'')+'</a><a href="#calculadora">Calculadora de finiquito</a><a href="#guias">Guías legales</a><a href="#mi-perfil">Mi perfil</a><a href="#recomendar">Recomendar a un amigo</a><a href="privacidad/">Política de privacidad</a>'+(ses?'<button type="button" id="salir">Cerrar sesión</button>':'<button type="button" data-goo>Continuar con Google</button>');
+ $('ml').innerHTML='<a href="#nueva">Nueva consulta</a><a href="#mis-consultas">Mis consultas'+(n?`<span class="nro">${n}</span>`:'')+'</a><a href="#calculadora">Calculadora de finiquito</a><a href="#pension">Calculadora de pensión de alimentos</a><a href="#herencia">Calculadora de herencia</a><a href="#guias">Guías legales</a><a href="#mi-perfil">Mi perfil</a><a href="#recomendar">Recomendar a un amigo</a><a href="privacidad/">Política de privacidad</a>'+(ses?'<button type="button" id="salir">Cerrar sesión</button>':'<button type="button" data-goo>Continuar con Google</button>');
  if(ses)$('salir').onclick=async()=>{$('menu').close();try{await Promise.race([apagar(),new Promise(r=>setTimeout(r,2000))])}catch{}sb.auth.signOut()};
  const q=$('cuenta');q.hidden=!listo;
  if(!ses)q.innerHTML=(borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':'')+'<p><b>¿Quiere guardar sus consultas y ver aquí la respuesta?</b> Entre con Google antes de escribir: con su cuenta tiene una consulta gratis al mes. También puede consultar sin cuenta.</p><button type="button" data-goo>Continuar con Google</button>';
@@ -324,7 +370,7 @@ if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js?v=4
  try{const b=JSON.parse(sessionStorage.getItem('borrador'));sessionStorage.removeItem('borrador');if(b)CAMPOS.forEach(i=>{if(b[i])$(i).value=b[i]});vista()}catch{}
  let ult;const pon=s=>{const id=s?.user?.id??null;ses=s;if(id===ult)return;ult=id;setTimeout(cuenta)};
  sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};t.onerror=()=>{sinRed=true;puerta()};document.head.append(t)}
-pintaColor(colAct());uiCalc();uiVoz();ruta();pintar();
+pintaColor(colAct());uiCalc();uiPens();uiHere();uiVoz();ruta();pintar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/consultas/sw.js',{scope:'/consultas/'}).catch(()=>{});
 $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)return;
  const m=document.querySelector('[name=mat]:checked'),fs=[...$('arch').files];

@@ -5,7 +5,7 @@
 <meta name="description" content="Orientación legal por escrito. Una consulta gratis al mes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a2b4c">
-<link rel="stylesheet" href="estilo.css?v=e15f587b"><script src="color.js?v=3a1afe21"></script></head><body>
+<link rel="stylesheet" href="estilo.css?v=62c78b1d"><script src="color.js?v=3a1afe21"></script></head><body>
 <header class="bar"><div class="w"><button type="button" id="mb" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><b>Abogado de Bolsillo</b><div id="quien"></div></div></header>
 <dialog id="menu" aria-label="Menú"><div class="mt"><div id="mq"></div><button type="button" id="mc" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav id="ml"></nav></dialog>
 <main id="cli"><div id="v-consulta">
@@ -46,5 +46,21 @@
 <label class="chk"><input type="checkbox" id="kg"><span>Ya me pagaron los días trabajados del último mes.</span></label>
 <label class="chk"><input type="checkbox" id="kx"><span>Trabajaba en Magallanes, Aysén o la provincia de Palena.</span></label>
 <p class="err" id="ke" role="alert"></p><button class="p">Calcular</button></div></form><div id="kr"></div></section>
+<section id="v-pens" class="w vis" hidden><h1>Calculadora de pensión de alimentos</h1><p>Vea cuánto es lo mínimo que corresponde por sus hijos menores de edad. El cálculo se hace en su equipo y no se guarda.</p>
+<form id="nform" novalidate><div class="f"><label for="nh">¿Cuántos hijos menores de edad?</label><select id="nh"></select><small>Cuente solo los hijos que tiene en común con quien paga.</small></div>
+<div class="f"><label for="nt">¿Cuánto gana quien debe pagar?</label><select id="nt"><option value="">Elija una opción</option><option value="min">El sueldo mínimo</option><option value="otro">Otro monto</option><option value="nose">No lo sé</option><option value="sin">No tiene trabajo</option></select></div>
+<div class="f" id="nsf" hidden><label for="ns">Ingreso bruto mensual, en pesos</label><input id="ns" inputmode="numeric" autocomplete="off"><small>Sume sueldo, boletas, arriendos y cualquier otro ingreso. No cuente la asignación familiar.</small></div>
+<label class="chk"><input type="checkbox" id="ne"><span>Quien paga es menor de 18 o mayor de 65 años.</span></label>
+<label class="chk"><input type="checkbox" id="no"><span>También paga pensión por hijos de otra relación.</span></label>
+<p class="err" id="nerr" role="alert"></p><button class="p">Calcular</button></form><div id="nr"></div></section>
+<section id="v-here" class="w vis" hidden><h1>Calculadora de herencia</h1><p>Vea qué porcentaje recibe cada heredero cuando la persona falleció sin dejar testamento. El cálculo se hace en su equipo y no se guarda.</p>
+<form id="hform" novalidate><div class="f"><label for="hc">¿Dejó cónyuge o conviviente civil?</label><select id="hc"><option value="">Elija una opción</option><option value="cony">Sí, estaba casado o casada</option><option value="auc">Sí, tenía acuerdo de unión civil</option><option value="no">No</option></select><small>Si estaban divorciados, elija “No”. La pareja sin matrimonio ni acuerdo de unión civil no hereda por ley.</small></div>
+<div class="f" id="hrf" hidden><label for="hr">¿Cómo estaban casados?</label><select id="hr"><option value="nose">No lo sé</option><option value="soc">Sociedad conyugal</option><option value="sep">Separación de bienes</option><option value="par">Participación en los gananciales</option></select></div>
+<div class="two"><div class="f"><label for="hn">¿Cuántos hijos vivos dejó?</label><select id="hn"></select><small>Cuéntelos a todos, también los de otras relaciones y los adoptados.</small></div><div class="f"><label for="hm">Hijos que murieron antes, pero dejaron hijos</label><select id="hm"></select></div></div>
+<div id="hpf" hidden><div class="f"><label for="hpa">¿Viven sus padres?</label><select id="hpa"><option value="">Elija una opción</option><option value="2">Sí, los dos</option><option value="1">Solo uno</option><option value="0">Ninguno</option></select></div></div>
+<div id="haf" hidden><div class="f"><label for="ha">¿Cuántos abuelos viven?</label><select id="ha"></select></div></div>
+<div id="hhf" hidden><div class="two"><div class="f"><label for="hh">Hermanos del mismo padre y la misma madre</label><select id="hh"></select></div><div class="f"><label for="hd">Medios hermanos</label><select id="hd"></select></div></div></div>
+<div class="f"><label for="hv">Valor de la herencia, en pesos (opcional)</label><input id="hv" inputmode="numeric" autocomplete="off"><small id="hvs">Reste las deudas que dejó.</small></div>
+<p class="err" id="herr" role="alert"></p><button class="p">Calcular</button></form><div id="hres0"></div></section>
 </main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
-<script src="app.js?v=761ab49a"></script></body></html>
+<script src="app.js?v=ca13e0f3"></script></body></html>
