@@ -1,4 +1,5 @@
 {
+const WA=''; // WhatsApp Business, solo digitos con 56
 const sb=supabase.createClient('https://ogilfhowaqaaeessstyl.supabase.co','sb_publishable_S8lWtTS9DPnl3_Fcw9QG0w_vmX6xUsJ',{auth:{storage:sessionStorage}});
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={nueva:'Nueva',respondida:'Respondida gratis',propuesta:'Propuesta enviada',pagada:'Pagada',rechazada:'No aceptada'};
@@ -19,7 +20,7 @@ async function ver(){lista();const c=cs.find(x=>x.id===sel),d=$('det');if(!c){d.
  let h=`<h2>${E(c.nombre)}</h2><dl><dt>Código</dt><dd>${c.carpeta.slice(0,8).toUpperCase()}</dd><dt>Materia</dt><dd>${E(c.materia)}</dd><dt>Contraparte</dt><dd><b>${E(c.contraparte)}</b></dd><dt>Plazo</dt><dd>${c.plazo?`<span class="urg">${cl(c.plazo)}</span>`:'No indicó'}</dd><dt>Comuna</dt><dd>${E(c.comuna)}, Región: ${E(c.region)}</dd><dt>Correo</dt><dd>${E(c.correo)}</dd><dt>Celular</dt><dd>${E(c.celular)||'No indicó'}</dd><dt>WhatsApp</dt><dd>${c.whatsapp?'Autorizó el contacto':'No autorizó el contacto'}</dd></dl>`;
  if(prev)h+='<p class="warn">Este correo ya usó su orientación gratis. Puedes pasar directo a una propuesta pagada.</p>';
  if(c.estado==='rechazada')h+='<p>No aceptaste esta consulta. Avísale a la persona por correo.</p>';
- else{h+=`<h3>Relato</h3><p class="rel">${E(c.relato)}</p>`;if(c.docs.length)h+='<h3>Documentos</h3><div class="row">'+c.docs.map(n=>`<button data-a="doc" data-n="${E(n)}">${E(n)}</button>`).join('')+'</div><p id="link"></p>';
+ else{h+=`<h3>Relato</h3><p class="rel">${E(c.relato)}</p>`;if(c.docs.length)h+='<h3>Documentos</h3><div class="row">'+c.docs.map(n=>`<button data-a="doc" data-n="${E(n)}">${E(n)}</button>`).join('')+'</div><p id="link"></p><button data-a="bd1">Borrar solo los documentos</button><div id="cbd" class="warn" hidden><b>Se borrarán los documentos y se conservará el texto. No se puede deshacer.</b><div class="row"><button data-a="bd2">Sí, borrar documentos</button><button data-a="bd0">Cancelar</button></div></div>';
   if(!c.respuesta&&!c.monto)h+='<h3><label for="resp">Tu orientación gratis</label></h3><textarea id="resp" rows="9"></textarea><p class="err" id="e1" role="alert"></p><div class="row"><button class="p" data-a="resp">Guardar respuesta</button><button data-a="base">Usar texto base</button><button data-a="rech">No aceptar</button></div><small>Guardar no envía el correo. Después podrás copiarla y enviarla tú.</small>';
   else if(c.respuesta)h+=`<h3>Tu respuesta</h3><p class="rel">${E(c.respuesta)}</p><div class="row"><button data-a="copiar">Copiar respuesta</button><a href="mailto:${encodeURIComponent(c.correo)}?subject=${encodeURIComponent('Respuesta a su consulta '+c.carpeta.slice(0,8).toUpperCase())}">Abrir un correo nuevo</a></div>`;
   if(c.monto)h+=`<h3>Propuesta pagada</h3><p>${E(c.servicio)}: <b>${peso(c.monto)}</b></p>`+(c.estado==='propuesta'?'<div class="row"><button class="p" data-a="pago">Marcar como pagada</button></div>':'<p class="st">Pagada. Recuerda emitir la boleta de honorarios.</p>');
@@ -30,9 +31,10 @@ async function guardar(c,x){const {data,error}=await sb.from('consultas').update
 $('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){f=b.dataset.f;lista()}};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){sel=+b.dataset.id;ver();if(innerWidth<=760)$('det').scrollIntoView()}};
 $('det').onclick=async e=>{const t=e.target,a=t.dataset.a,c=cs.find(x=>x.id===sel);if(!a||!c)return;
+ if(a==='bd1'||a==='bd0'){$('cbd').hidden=a==='bd0';return}
  if(a==='el1'||a==='el0'){$('conf').hidden=a==='el0';return}
  if(a==='base'){const r=$('resp');if(!r.value.trim())r.value='Junto con saludar, y de acuerdo con los antecedentes que usted indica, le comento lo siguiente:\n\n\n\nEsta orientación es general y se basa solo en lo que usted relató. No constituye patrocinio ni representación.\n\nAtentamente,\nDaniel Mamani Quispe\nAbogado';r.focus();return}
- if(a==='copiar'){try{await navigator.clipboard.writeText(c.respuesta);t.textContent='Copiada'}catch{t.textContent='Selecciona el texto y cópialo'}return}
+ if(a==='copiar'){try{await navigator.clipboard.writeText(c.respuesta+(WA?'\n\nSi necesita que le ayude con su caso, puede escribirme por WhatsApp: https://wa.me/'+WA:''));t.textContent='Copiada'}catch{t.textContent='Selecciona el texto y cópialo'}return}
  let x;
  if(a==='resp'){const v=$('resp').value.trim();if(!v){$('e1').textContent='Escribe la respuesta antes de guardarla.';return}x={respuesta:v,estado:'respondida'}}
  if(a==='prop'){const s=$('ser').value.trim(),m=+$('mon').value;if(!s||!Number.isInteger(m)||m<1){$('e2').textContent='Indica el servicio y el precio.';return}x={servicio:s,monto:m,estado:'propuesta'}}
@@ -40,6 +42,7 @@ $('det').onclick=async e=>{const t=e.target,a=t.dataset.a,c=cs.find(x=>x.id===se
  t.disabled=true;
  if(x)await guardar(c,x);
  if(a==='doc'){const {data,error}=await sb.storage.from('documentos').createSignedUrl(c.carpeta+'/'+t.dataset.n,300,{download:true});if(!fallo(error)){const l=document.createElement('a');l.href=data.signedUrl;l.textContent='Descargar '+t.dataset.n;$('link').replaceChildren(l)}}
+ if(a==='bd2'){const {error}=await sb.storage.from('documentos').remove(c.docs.map(n=>c.carpeta+'/'+n));if(!fallo(error)){c.docs=[];await ver()}}
  if(a==='el2'){const {data:q,error:e0}=await sb.storage.from('documentos').list(c.carpeta);let er=e0;if(!er&&q.length)er=(await sb.storage.from('documentos').remove(q.map(n=>c.carpeta+'/'+n.name))).error;if(!er)er=(await sb.from('consultas').delete().eq('id',c.id)).error;if(!fallo(er)){sel=null;await cargar()}}
  t.disabled=false};
 $('act').onclick=cargar;$('sal').onclick=()=>sb.auth.signOut();

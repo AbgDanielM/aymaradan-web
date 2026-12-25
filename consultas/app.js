@@ -1,6 +1,8 @@
 {
 const URL_='https://ogilfhowaqaaeessstyl.supabase.co',KEY='sb_publishable_S8lWtTS9DPnl3_Fcw9QG0w_vmX6xUsJ'; // clave publica: los permisos los controla la base de datos
-const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
+const GOOGLE=false; // cambiar a true cuando la credencial de Google este configurada
+const WA=''; // WhatsApp Business, solo digitos con 56
+const $=i=>document.getElementById(i),v=i=>$(i).value.trim(),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=[['Laboral','Despidos, sueldos, contratos'],['Civil','Deudas, contratos, herencias'],['Familia','Alimentos, visitas, divorcio'],['Inmobiliario','Compraventas, arriendos, títulos de propiedad'],['Otras materias','Indígena, administrativo u otro tema']];
 const REG={
 "Arica y Parinacota":"Arica,Camarones,General Lagos,Putre",
@@ -27,25 +29,50 @@ const comunas=()=>{const r=$('region').value;$('comuna').disabled=!r;$('comuna')
 const vista=()=>{$('urg').hidden=!$('psi').checked;$('vif').hidden=document.querySelector('[name=mat]:checked')?.value!=='Familia';$('cnt').textContent=$('relato').value.length};
 const d=new Date();$('fecha').min=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 comunas();vista();$('region').onchange=comunas;$('form').oninput=vista;
-const post=(ruta,tipo,body,mas)=>fetch(URL_+ruta,{method:'POST',headers:{apikey:KEY,'Content-Type':tipo,...mas},body});
+const post=async(ruta,tipo,body,mas)=>{const k=sb&&(await sb.auth.getSession()).data.session?.access_token;return fetch(URL_+ruta,{method:'POST',headers:{apikey:KEY,'Content-Type':tipo,...(k?{Authorization:'Bearer '+k}:{}),...mas},body})};
+const foto=f=>/^(jpe?g|png)$/.test(ext(f));
+async function achicar(f){if(!foto(f)||f.size<400000)return f;
+ try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+  const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return o&&o.size<f.size?new File([o],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch{return f}}
+let sb=null,ses=null,previa=false;
+const ESTADO={nueva:'En revisión',respondida:'Respondida',propuesta:'Respondida, con propuesta',pagada:'En atención',rechazada:'No fue posible tomarla'};
+const waBtn=c=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, ya recibí mi orientación en la página. Mi código es '+c+'.')}">Escribir por WhatsApp</a>`:'Escriba a abg.danielmamani@gmail.com.';
+function verForm(){$('form').hidden=previa||!$('ok').hidden}
+async function cuenta(){const q=$('cuenta');q.hidden=false;
+ if(!ses){previa=false;verForm();q.innerHTML='<p><b>¿Quiere ver la respuesta en esta página?</b> Entre con Google antes de escribir. También puede consultar sin cuenta.</p><button type="button" id="goo">Continuar con Google</button>';
+  $('goo').onclick=()=>{try{sessionStorage.setItem('borrador',JSON.stringify(Object.fromEntries(CAMPOS.map(i=>[i,$(i).value]))))}catch{}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/consultas/'}})};return}
+ const {data,error}=await sb.from('consultas').select('carpeta,creada,materia,relato,estado,respuesta,servicio,monto,nombre,celular,region,comuna').eq('usuario',ses.user.id).order('creada',{ascending:false});
+ const l=data||[],u=l[0];previa=l.some(c=>c.estado!=='rechazada');
+ q.innerHTML=`<p>Sesión de <b>${E(ses.user.email)}</b></p>`+(error?'<p class="err">No se pudieron cargar sus consultas. Recargue la página.</p>':'')+(l.length?'<h2>Mis consultas</h2>':'')+l.map(c=>{const k=c.carpeta.slice(0,8).toUpperCase();return `<div class="caso"><b>${E(c.materia)}, ${new Date(c.creada).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/-/g,'/')}</b> <small>Código ${k}</small><p class="st">${ESTADO[c.estado]}</p><details><summary>Lo que usted escribió</summary><p class="rel">${E(c.relato)}</p></details>`+(c.respuesta?`<h3>Respuesta del abogado</h3><p class="rel">${E(c.respuesta)}</p>`:c.estado==='nueva'?'<p>Recibirá la respuesta en un máximo de 2 días hábiles.</p>':'')+(c.monto?`<p><b>Propuesta:</b> ${E(c.servicio)}, $${Number(c.monto).toLocaleString('es-CL')}</p>`:'')+(c.respuesta?`<p class="warn">Su orientación gratis terminó. Si necesita que lo ayude con su caso, escríbame.<br><br>${waBtn(k)}</p>`:'')+'</div>'}).join('')+'<div class="row"><button type="button" id="salir">Cerrar sesión</button></div>';
+ $('salir').onclick=()=>sb.auth.signOut();
+ if(!$('correo').value)$('correo').value=ses.user.email;
+ if(!$('nombre').value)$('nombre').value=u?.nombre||ses.user.user_metadata?.full_name||'';
+ if(u&&!$('region').value){$('fono').value=u.celular||'';$('region').value=u.region;comunas();$('comuna').value=u.comuna}
+ verForm()}
+const CAMPOS=['contra','relato','nombre','correo','fono'];
+if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js';t.onload=()=>{sb=supabase.createClient(URL_,KEY,{auth:{storageKey:'consultas-cliente',flowType:'pkce'}});
+ try{const b=JSON.parse(sessionStorage.getItem('borrador'));sessionStorage.removeItem('borrador');if(b)CAMPOS.forEach(i=>{if(b[i])$(i).value=b[i]});vista()}catch{}
+ let ult;const pon=s=>{const id=s?.user?.id??null;ses=s;if(id===ult)return;ult=id;setTimeout(cuenta)};
+ sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};document.head.append(t)}
 let carpeta=null,enviando=false;
 $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)return;
  const m=document.querySelector('[name=mat]:checked'),fs=[...$('arch').files];
- const bad=[[!m,'m0','Elija la materia de su consulta.'],[v('contra').length>200,'contra','El nombre de la otra parte es muy largo.'],[$('psi').checked&&!v('fecha'),'fecha','Indique la fecha del plazo o audiencia.'],[v('relato').length<20,'relato','Cuente un poco más sobre su caso.'],[fs.length>5,'arch','Puede adjuntar hasta 5 archivos.'],[fs.some(f=>!TIPO[ext(f)]),'arch','Solo se aceptan archivos PDF, Word (.docx), JPG o PNG.'],[fs.some(f=>f.size>10485760),'arch','Cada archivo puede pesar hasta 10 MB.'],[!v('nombre')||v('nombre').length>120,'nombre','Escriba su nombre.'],[!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('correo')),'correo','Escriba un correo válido.'],[v('fono').length>30,'fono','Revise su número de celular.'],[$('c3').checked&&!v('fono'),'fono','Escriba su celular para contactarle por WhatsApp.'],[!v('region'),'region','Elija su región.'],[!v('comuna'),'comuna','Elija su comuna.'],[!$('c1').checked,'c1','Debe marcar que entiende el alcance de la orientación.'],[!$('c2').checked,'c2','Debe autorizar el uso de sus datos para recibir la respuesta.']].find(x=>x[0]);
+ const bad=[[!m,'m0','Elija la materia de su consulta.'],[v('contra').length>200,'contra','El nombre de la otra parte es muy largo.'],[$('psi').checked&&!v('fecha'),'fecha','Indique la fecha del plazo o audiencia.'],[v('relato').length<20,'relato','Cuente un poco más sobre su caso.'],[fs.length>3,'arch','Puede adjuntar hasta 3 archivos.'],[fs.some(f=>!TIPO[ext(f)]),'arch','Solo se aceptan archivos PDF, Word (.docx), JPG o PNG.'],[fs.some(f=>f.size>(foto(f)?31457280:5242880)),'arch','Cada archivo puede pesar hasta 5 MB.'],[!v('nombre')||v('nombre').length>120,'nombre','Escriba su nombre.'],[!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('correo')),'correo','Escriba un correo válido.'],[v('fono').length>30,'fono','Revise su número de celular.'],[$('c3').checked&&!v('fono'),'fono','Escriba su celular para contactarle por WhatsApp.'],[!v('region'),'region','Elija su región.'],[!v('comuna'),'comuna','Elija su comuna.'],[!$('c1').checked,'c1','Debe marcar que entiende el alcance de la orientación.'],[!$('c2').checked,'c2','Debe autorizar el uso de sus datos para recibir la respuesta.']].find(x=>x[0]);
  $('err').textContent=bad?bad[2]:'';if(bad){$(bad[1]).focus();return}
  enviando=true;$('env').disabled=true;$('env').textContent='Enviando…';carpeta??=crypto.randomUUID();
  try{
   const r=await post('/rest/v1/consultas','application/json',JSON.stringify({carpeta,materia:m.value,contraparte:v('contra')||'No indicó',plazo:$('psi').checked?v('fecha'):null,relato:v('relato'),nombre:v('nombre'),correo:v('correo'),celular:v('fono')||null,whatsapp:$('c3').checked,region:v('region'),comuna:v('comuna'),acepta:true}),{Prefer:'return=minimal'});
-  if(!r.ok&&r.status!==409){const t=await r.text();throw new Error(t.includes('limite de consultas')?'limite':'falla')}
+  if(!r.ok&&r.status!==409){const t=await r.text();throw new Error(t.includes('limite de consultas')?'limite':t.includes('ya uso su orientacion')?'previa':'falla')}
   const mal=[];
-  for(const [i,f] of fs.entries()){$('env').textContent=`Subiendo archivo ${i+1} de ${fs.length}…`;
+  for(const [i,g] of fs.entries()){$('env').textContent=`Subiendo archivo ${i+1} de ${fs.length}…`;
+   const f=await achicar(g);if(f.size>5242880){mal.push(g.name);continue}
    const n=`${i+1}-`+f.name.normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\w.-]+/g,'_').slice(-80);
-   try{const u=await post(`/storage/v1/object/documentos/${carpeta}/${n}`,TIPO[ext(f)],f);if(!u.ok)mal.push(f.name)}catch{mal.push(f.name)}}
+   try{const u=await post(`/storage/v1/object/documentos/${carpeta}/${n}`,TIPO[ext(f)],f);if(!u.ok)mal.push(g.name)}catch{mal.push(g.name)}}
   const cod=carpeta.slice(0,8).toUpperCase(),ok=$('ok'),correo=v('correo');
   ok.innerHTML='<h2>Su consulta fue recibida</h2><p>Código: <b id="cod"></b></p><p>Le responderé a <b id="cor"></b> en un máximo de 2 días hábiles. Revise también la carpeta de spam.</p><p class="warn" id="mal" hidden></p><p>Si su plazo vence antes, busque ayuda presencial de inmediato.</p>';
   $('cod').textContent=cod;$('cor').textContent=correo;
   if(mal.length){$('mal').hidden=false;$('mal').textContent='No se pudieron subir estos archivos: '+mal.join(', ')+'. Envíelos a abg.danielmamani@gmail.com e indique su código.'}
-  $('form').reset();comunas();vista();carpeta=null;$('form').hidden=true;ok.hidden=false;ok.focus();ok.scrollIntoView();
- }catch(x){$('err').textContent=x.message==='limite'?'Se alcanzó el máximo de consultas por ahora. Intente mañana o escriba a abg.danielmamani@gmail.com.':'No se pudo enviar. Su texto sigue aquí: intente de nuevo o escriba a abg.danielmamani@gmail.com.'}
+  $('form').reset();comunas();vista();carpeta=null;$('form').hidden=true;ok.hidden=false;ok.focus();if(ses)await cuenta();ok.scrollIntoView();
+ }catch(x){$('err').textContent=x.message==='previa'?'Ya usó su orientación gratis. Revise sus consultas al comienzo de la página.':x.message==='limite'?'Se alcanzó el máximo de consultas por ahora. Intente mañana o escriba a abg.danielmamani@gmail.com.':'No se pudo enviar. Su texto sigue aquí: intente de nuevo o escriba a abg.danielmamani@gmail.com.'}
  enviando=false;$('env').disabled=false;$('env').textContent='Enviar consulta gratis'};
 }

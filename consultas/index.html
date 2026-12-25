@@ -7,6 +7,7 @@
 <main id="cli">
 <div class="hero"><div class="w"><b>Daniel Mamani Quispe, abogado</b><h1>Cuénteme su problema legal</h1><p>La primera orientación es gratis y por escrito. Si después necesita más ayuda, sabrá el precio antes de decidir.</p></div></div>
 <div class="w grid"><div>
+<section class="cta" id="cuenta" hidden></section>
 <form id="form" novalidate>
 <fieldset><legend>¿Sobre qué es su consulta?</legend><div class="mat" id="mat"></div></fieldset>
 <p class="warn" id="vif" hidden><b>Si usted o su familia están en peligro, no espere esta respuesta.</b> Llame al 133 (emergencias de Carabineros) o al 149 (Fono Familia). El 1455 orienta a mujeres que viven violencia.</p>
@@ -14,7 +15,7 @@
 <fieldset><legend>¿Tiene un plazo o una audiencia próxima?</legend><div class="yn f"><label><input type="radio" name="plazo" id="pno" value="no" checked>No, o no lo sé</label><label><input type="radio" name="plazo" id="psi" value="si">Sí</label></div>
 <div id="urg" hidden><div class="f"><label for="fecha">Fecha del plazo o audiencia</label><input type="date" id="fecha"></div><p class="warn"><b>No espere esta respuesta si el plazo vence pronto.</b> Enviar la consulta no suspende ningún plazo. Puede acudir también a la Corporación de Asistencia Judicial.</p></div></fieldset>
 <fieldset><legend>Su caso</legend><div class="f"><label for="relato">¿Qué pasó y qué necesita saber?</label><textarea id="relato" rows="7" maxlength="2000"></textarea><small><span id="cnt">0</span> de 2.000 caracteres. No incluya claves ni datos bancarios.</small></div>
-<div class="f"><label for="arch">Documentos (opcional)</label><input type="file" id="arch" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><small>Hasta 5 archivos PDF, Word, JPG o PNG, de 10 MB cada uno.</small></div></fieldset>
+<div class="f"><label for="arch">Documentos (opcional)</label><input type="file" id="arch" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><small>Hasta 3 archivos PDF, Word, JPG o PNG, de 5 MB cada uno. Las fotos grandes se achican solas.</small></div></fieldset>
 <fieldset><legend>¿Dónde le respondo?</legend><div class="two"><div class="f"><label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name"></div><div class="f"><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="email"></div><div class="f"><label for="fono">Celular (opcional)</label><input id="fono" type="tel" autocomplete="tel"><label class="chk" style="margin:10px 0 0;font-weight:400"><input type="checkbox" id="c3"><span>Autorizo que me contacten por WhatsApp.</span></label></div><div class="f"><label for="region">Región</label><select id="region"></select></div><div class="f"><label for="comuna">Comuna</label><select id="comuna"></select></div></div></fieldset>
 <label class="chk"><input type="checkbox" id="c1"><span>Entiendo que esta orientación no significa que el abogado haya asumido mi caso.</span></label>
 <label class="chk"><input type="checkbox" id="c2"><span>Autorizo el uso de mis datos para atender esta consulta, según la <a href="privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
