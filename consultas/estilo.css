@@ -80,3 +80,5 @@ aside{padding-top:84px}aside ol{padding-left:22px;margin:0 0 26px}aside li{margi
 @media (prefers-reduced-motion:no-preference){.vh b.fin{animation:avisa 1s ease-in-out infinite}@keyframes avisa{50%{opacity:.2}}}.fd .err:empty{display:none}.fd small{display:block;margin-top:5px}
 .cta .fd,.cta form.fd{border:0;padding:0;margin:0;background:none;box-shadow:none}
 .mio{overflow-wrap:anywhere;color:var(--act)}#rec .rel{overflow-wrap:anywhere}#rcs:empty{display:none}
+#misd{overflow-wrap:anywhere;margin:0 0 14px}
+#v-muro{max-width:460px;padding-top:12vh;text-align:center}#v-muro[hidden]{display:none}#v-muro img{border-radius:22px;margin-bottom:22px}#v-muro .p{width:100%;min-height:52px;margin:10px 0 18px}

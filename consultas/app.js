@@ -204,7 +204,7 @@ const datIni=()=>{const m=meta();if(m.nombres)return {n:m.nombres,a:m.apellidos|
  const p=String(m.full_name||m.name||'').trim().split(/\s+/).filter(Boolean),k=p.length>3?2:1;return {n:p.slice(0,k).join(' '),a:p.slice(k).join(' '),c:casos.find(c=>c.celular)?.celular||'+569 '}};
 const fono=x=>{let t=x.replace(/[^\d+]/g,'');if(/^9\d{8}$/.test(t))t='+56'+t;if(/^569\d{8}$/.test(t))t='+'+t;t=t.replace(/^\+569(?:\+?56)?9(\d{8})$/,'+569$1');return /^\+56/.test(t)?(/^\+569\d{8}$/.test(t)?t.replace(/^\+569(\d{4})(\d{4})$/,'+569 $1 $2'):null):/^\+\d{8,15}$/.test(t)?t:null};
 const PLAY='https://play.google.com/store/apps/details?id=cl.aymaradan.abogadodebolsillo';
-try{if(document.referrer.startsWith('android-app://cl.aymaradan.abogadodebolsillo'))sessionStorage.setItem('en-app','1')}catch{}
+try{if(document.referrer.startsWith('android-app://cl.aymaradan.abogadodebolsillo')||matchMedia('(display-mode: standalone)').matches)sessionStorage.setItem('en-app','1')}catch{}
 const enApp=()=>{try{return sessionStorage.getItem('en-app')==='1'}catch{return false}};
 const fDatos=(id,b)=>{const d=dat||datIni();return `<form class="fd" id="${id}" novalidate><div class="two"><div class="f"><label for="${id}n">Nombre</label><input id="${id}n" name="n" autocomplete="given-name" maxlength="60" value="${E(d.n)}"></div><div class="f"><label for="${id}a">Apellido</label><input id="${id}a" name="a" autocomplete="family-name" maxlength="60" value="${E(d.a)}"></div></div><div class="f"><label for="${id}c">Celular</label><input id="${id}c" name="c" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${E(d.c)}"><small>Complete los 8 números que siguen al +569.</small></div>${id==='fd1'?`<div class="f"><label for="fd1r">¿Alguien le recomendó la app? (opcional)</label><input id="fd1r" name="r" type="email" inputmode="email" autocomplete="off" maxlength="200" placeholder="Correo de esa persona" value="${E(d.r||'')}"><small>Escriba el correo con que esa persona usa la app.</small></div>`:''}<p class="err" role="alert"></p><button class="p">${b}</button></form>`};
 document.addEventListener('input',e=>{const f=e.target.closest('.fd');if(f)dat={n:f.elements.n.value,a:f.elements.a.value,c:f.elements.c.value,r:f.elements.r?.value}});
@@ -227,8 +227,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(
 let casos=[],fallo=false,listo=false,verFotos=false;
 let pend=null,prox=0,pagar=false,reloj=0; // consulta en revision, fecha de la proxima gratis, formulario de pago abierto
 const GRATIS='Tiene una consulta gratis al mes, con respuesta por escrito. Si necesita más ayuda, sabrá el precio antes de decidir.';
-const pideDatos=()=>!!ses&&listo&&!conDatos()&&!previa;
-function verForm(){const p=pagar&&previa;$('form').hidden=previa&&!p||!$('ok').hidden||pideDatos();
+const pideDatos=()=>!!ses&&listo&&!conDatos()&&(!previa||enApp());
+// En la app instalada el registro es obligatorio: sin el no se ve nada mas
+const VV=['consulta','mis','perfil','guias','calc','reco'];let enMuro=false,sinRed=false;
+function puerta(){const m=enApp()&&(!listo||!ses||!conDatos()&&!fallo);$('mb').hidden=m;$('v-muro').hidden=!m||!!ses&&listo;
+ if(m){enMuro=true;for(const n of VV)$('v-'+n).hidden=!(ses&&listo&&n==='consulta');
+  $('mur').innerHTML=!listo?`<p role="status">${sinRed?'No se pudo abrir. Revise su conexión y vuelva a entrar.':'Abriendo…'}</p>`:`${borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':''}<h1>Le damos la bienvenida a Abogado de Bolsillo</h1><p>Para usar la app, regístrese con su cuenta de Google y complete sus datos. Es solo una vez.</p><button type="button" class="p" data-goo>Continuar con Google</button><p><small>Al continuar, acepta que sus datos se usen según la <a href="privacidad/">política de privacidad</a>.</small></p>`}
+ else if(enMuro){enMuro=false;ruta()}}
+function misDatos(){const c=!!ses&&conDatos();document.querySelectorAll('.dcta').forEach(x=>x.hidden=c);$('ldr').textContent=c?'¿Dónde vive?':'¿Dónde le respondo?';$('misd').hidden=!c;if(!c)return;
+ $('nombre').value=nom();$('correo').value=ses.user.email;$('fono').value=meta().celular;
+ $('misd').innerHTML=`Consulta como <b>${E(nom())}</b>, ${E(ses.user.email)}, ${E(meta().celular)}. <a href="#mi-perfil">Cambiar mis datos</a>`}
+function verForm(){misDatos();const p=pagar&&previa;$('form').hidden=previa&&!p||!$('ok').hidden||pideDatos();
  const [h,t]=pideDatos()?['Complete su registro','Es solo una vez. Con esto podré identificarle y responderle.']:p?['Cuénteme su otro problema legal','Esta consulta es pagada. Antes de responderle le enviaré el precio, y usted decide si acepta.']:pend?['Su consulta está en revisión','Le responderé en un máximo de 2 días hábiles.']:previa?['Su consulta ya fue respondida','Puede leer la respuesta cuando quiera en Mis consultas.']:['Cuénteme su problema legal',GRATIS];
  $('ht').textContent=h;$('hp').textContent=t;if(!enviando)$('env').textContent=txtEnv()}
 const txtEnv=()=>pagar&&previa?'Enviar consulta pagada':'Enviar consulta gratis';
@@ -239,9 +248,9 @@ const cajaReloj=()=>{const f=new Date(prox),d=f.toLocaleDateString('es-CL',{day:
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;pagar=b.dataset.pg==='1';$('ok').hidden=true;pintar();scrollTo(0,0);$('ht').tabIndex=-1;$('ht').focus({preventScroll:true})});
 const VISTAS={'':'consulta','#mis-consultas':'mis','#mi-perfil':'perfil','#guias':'guias','#calculadora':'calc','#recomendar':'reco'};
 function ruta(){const x=location.hash.startsWith('#guia/')?'guias':VISTAS[location.hash]||'consulta';if(x==='guias')pintarGuias();
- for(const n of ['consulta','mis','perfil','guias','calc','reco'])$('v-'+n).hidden=n!==x;
+ for(const n of VV)$('v-'+n).hidden=n!==x;
  if($('menu').open)$('menu').close();
- document.querySelectorAll('#menu a[href^="#"]').forEach(a=>a.getAttribute('href')===(x==='consulta'?'#nueva':x==='guias'?'#guias':location.hash)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+ document.querySelectorAll('#menu a[href^="#"]').forEach(a=>a.getAttribute('href')===(x==='consulta'?'#nueva':x==='guias'?'#guias':location.hash)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));puerta()}
 window.addEventListener('hashchange',()=>{ruta();scrollTo(0,0);const h=document.querySelector('main>:not([hidden]) h1');h.tabIndex=-1;h.focus({preventScroll:true})});
 $('mb').onclick=()=>$('menu').showModal();
 $('mc').onclick=()=>$('menu').close();
@@ -268,7 +277,7 @@ function pintar(){clearInterval(reloj); // barra, menu, perfil y sugerencias, se
  $('quien').innerHTML=ses?`<a href="#mi-perfil" aria-label="Mi perfil: ${E(nom())}"><span class="nm">${E(nom().split(/\s+/)[0])}</span>${cara()}</a>`:listo?'<button type="button" data-goo>Entrar</button>':'';
  $('mq').innerHTML=ses?`${cara(56)}<div><b>${E(nom())}</b><small>${E(ses.user.email)}</small></div>`:'<div><b>Abogado de Bolsillo</b><small>No ha iniciado sesión</small></div>';
  $('ml').innerHTML='<a href="#nueva">Nueva consulta</a><a href="#mis-consultas">Mis consultas'+(n?`<span class="nro">${n}</span>`:'')+'</a><a href="#calculadora">Calculadora de finiquito</a><a href="#guias">Guías legales</a><a href="#mi-perfil">Mi perfil</a><a href="#recomendar">Recomendar a un amigo</a><a href="privacidad/">Política de privacidad</a>'+(ses?'<button type="button" id="salir">Cerrar sesión</button>':'<button type="button" data-goo>Continuar con Google</button>');
- if(ses)$('salir').onclick=async()=>{$('menu').close();try{await apagar()}catch{}sb.auth.signOut()};
+ if(ses)$('salir').onclick=async()=>{$('menu').close();try{await Promise.race([apagar(),new Promise(r=>setTimeout(r,2000))])}catch{}sb.auth.signOut()};
  const q=$('cuenta');q.hidden=!listo;
  if(!ses)q.innerHTML=(borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':'')+'<p><b>¿Quiere guardar sus consultas y ver aquí la respuesta?</b> Entre con Google antes de escribir: con su cuenta tiene una consulta gratis al mes. También puede consultar sin cuenta.</p><button type="button" data-goo>Continuar con Google</button>';
  else if(pideDatos()){q.hidden=false;if(!$('fd1'))q.innerHTML=fDatos('fd1','Guardar y continuar')}
@@ -292,7 +301,7 @@ function pintar(){clearInterval(reloj); // barra, menu, perfil y sugerencias, se
     try{const s=PUEDE&&await (await reg()).pushManager.getSubscription();if(s)await s.unsubscribe()}catch{}borrada=true;$('form').reset();comunas();vista();$('ok').hidden=true;try{localStorage.removeItem('sin-foto')}catch{}await sb.auth.signOut({scope:'local'});ses=null;await cuenta();location.hash='#nueva';
    }catch{$('ele').textContent='No se pudo eliminar. Intente de nuevo o escriba a abg.danielmamani@gmail.com.';b.disabled=false;b.textContent='Sí, eliminar'}}}
  if($('cr')){tic();if($('cr'))reloj=setInterval(tic,1000)}
- verForm()}
+ verForm();puerta()}
 // Para que el aviso del celular sepa si es una respuesta o una nueva consulta gratis
 const recordar=()=>{if('caches' in window)caches.open('fecha-gratis').then(c=>prox?c.put('/consultas/fecha-gratis',new Response(String(prox))):c.delete('/consultas/fecha-gratis')).catch(()=>{})};
 async function cuenta(){
@@ -310,7 +319,7 @@ const CAMPOS=['contra','relato','nombre','correo','fono'];
 if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js?v=4ec3b7e8';t.onload=()=>{sb=supabase.createClient(URL_,KEY,{auth:{storageKey:'consultas-cliente',flowType:'pkce'}});
  try{const b=JSON.parse(sessionStorage.getItem('borrador'));sessionStorage.removeItem('borrador');if(b)CAMPOS.forEach(i=>{if(b[i])$(i).value=b[i]});vista()}catch{}
  let ult;const pon=s=>{const id=s?.user?.id??null;ses=s;if(id===ult)return;ult=id;setTimeout(cuenta)};
- sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};document.head.append(t)}
+ sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};t.onerror=()=>{sinRed=true;puerta()};document.head.append(t)}
 pintaColor(colAct());uiCalc();uiVoz();ruta();pintar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/consultas/sw.js',{scope:'/consultas/'}).catch(()=>{});
 $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)return;

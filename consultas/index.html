@@ -5,7 +5,7 @@
 <meta name="description" content="Orientación legal por escrito. Una consulta gratis al mes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a2b4c">
-<link rel="stylesheet" href="estilo.css?v=c680cc28"><script src="color.js?v=3a1afe21"></script></head><body>
+<link rel="stylesheet" href="estilo.css?v=3aa1fb3c"><script src="color.js?v=3a1afe21"></script></head><body>
 <header class="bar"><div class="w"><button type="button" id="mb" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><b>Abogado de Bolsillo</b><div id="quien"></div></div></header>
 <dialog id="menu" aria-label="Menú"><div class="mt"><div id="mq"></div><button type="button" id="mc" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav id="ml"></nav></dialog>
 <main id="cli"><div id="v-consulta">
@@ -22,7 +22,7 @@
 <div id="vcaja" hidden><div class="f"><label for="tema">En una frase, ¿de qué se trata?</label><input id="tema" maxlength="120" placeholder="Ejemplo: me despidieron sin aviso"></div><div class="f"><b>Cuente qué pasó y qué necesita saber</b><div class="vz" id="vz"></div></div></div>
 <div class="f" id="rcaja"><label for="relato">¿Qué pasó y qué necesita saber?</label><textarea id="relato" rows="7" maxlength="2000"></textarea><small><span id="cnt">0</span> de 2.000 caracteres. No incluya claves ni datos bancarios.</small></div>
 <div class="f"><label for="arch">Documentos (opcional)</label><input type="file" id="arch" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><small>Hasta 3 archivos PDF, Word, JPG o PNG, de 5 MB cada uno. Las fotos grandes se achican solas.</small></div></fieldset>
-<fieldset><legend>¿Dónde le respondo?</legend><div class="two"><div class="f"><label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name"></div><div class="f"><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="email"></div><div class="f"><label for="fono">Celular (opcional)</label><input id="fono" type="tel" autocomplete="tel"><label class="chk" style="margin:10px 0 0;font-weight:400"><input type="checkbox" id="c3"><span>Autorizo que me contacten por WhatsApp.</span></label></div><div class="f"><label for="region">Región</label><select id="region"></select></div><div class="f"><label for="comuna">Comuna</label><select id="comuna"></select></div></div></fieldset>
+<fieldset><legend id="ldr">¿Dónde le respondo?</legend><p id="misd" hidden></p><div class="two"><div class="f dcta"><label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name"></div><div class="f dcta"><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="email"></div><div class="f dcta"><label for="fono">Celular (opcional)</label><input id="fono" type="tel" autocomplete="tel"></div><div class="f"><label for="region">Región</label><select id="region"></select></div><div class="f"><label for="comuna">Comuna</label><select id="comuna"></select></div></div><label class="chk"><input type="checkbox" id="c3"><span>Autorizo que me contacten por WhatsApp.</span></label></fieldset>
 <label class="chk"><input type="checkbox" id="c1"><span>Entiendo que esta orientación no significa que el abogado haya asumido mi caso.</span></label>
 <label class="chk"><input type="checkbox" id="c2"><span>Autorizo el uso de mis datos para atender esta consulta, según la <a href="privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
 <div class="hp" aria-hidden="true"><label>No llene este campo <input id="web" tabindex="-1" autocomplete="off"></label></div><p class="err" id="err" role="alert"></p><button class="p" id="env">Enviar consulta gratis</button>
@@ -32,6 +32,7 @@
 </div>
 <section id="v-mis" class="w vis" hidden><h1>Mis consultas</h1><div id="lista"></div></section>
 <section id="v-perfil" class="w vis" hidden><h1>Mi perfil</h1><div id="perf"></div></section>
+<section id="v-muro" class="w vis" hidden><img src="icono-192.png" alt="" width="96" height="96"><div id="mur"></div></section>
 <section id="v-reco" class="w vis" hidden><h1>Recomendar a un amigo</h1><div id="rec"></div></section>
 <section id="v-guias" class="w vis" hidden><h1 id="gt"></h1><div id="gc"></div></section>
 <section id="v-calc" class="w vis" hidden><h1>Calculadora de finiquito</h1><p>Vea cuánto deberían pagarle, según su contrato y cómo terminó. El cálculo se hace en su equipo y no se guarda.</p>
@@ -46,4 +47,4 @@
 <label class="chk"><input type="checkbox" id="kx"><span>Trabajaba en Magallanes, Aysén o la provincia de Palena.</span></label>
 <p class="err" id="ke" role="alert"></p><button class="p">Calcular</button></div></form><div id="kr"></div></section>
 </main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
-<script src="app.js?v=c2e9322b"></script></body></html>
+<script src="app.js?v=4a799db4"></script></body></html>
