@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://ogilfhowaqaaeessstyl.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://ogilfhowaqaaeessstyl.supabase.co; media-src blob: https://ogilfhowaqaaeessstyl.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>Consultas jurídicas | Daniel Mamani Quispe, abogado</title>
 <meta name="description" content="Orientación legal por escrito. Una consulta gratis al mes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a2b4c">
-<link rel="stylesheet" href="estilo.css?v=64b9886e"><script src="color.js?v=3a1afe21"></script></head><body>
+<link rel="stylesheet" href="estilo.css?v=29348cb0"><script src="color.js?v=3a1afe21"></script></head><body>
 <header class="bar"><div class="w"><button type="button" id="mb" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><b>Abogado de Bolsillo</b><div id="quien"></div></div></header>
 <dialog id="menu" aria-label="Menú"><div class="mt"><div id="mq"></div><button type="button" id="mc" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav id="ml"></nav></dialog>
 <main id="cli"><div id="v-consulta">
@@ -18,7 +18,9 @@
 <fieldset><legend>¿Quién es la contraparte?</legend><div class="f"><label for="contra">Persona, empresa o institución (opcional)</label><input id="contra"></div></fieldset>
 <fieldset><legend>¿Tiene un plazo o una audiencia próxima?</legend><div class="yn f"><label><input type="radio" name="plazo" id="pno" value="no" checked>No, o no lo sé</label><label><input type="radio" name="plazo" id="psi" value="si">Sí</label></div>
 <div id="urg" hidden><div class="f"><label for="fecha">Fecha del plazo o audiencia</label><input type="date" id="fecha"></div><p class="warn"><b>No espere esta respuesta si el plazo vence pronto.</b> Enviar la consulta no suspende ningún plazo. Puede acudir también a la Corporación de Asistencia Judicial.</p></div></fieldset>
-<fieldset><legend>Su caso</legend><div class="f"><label for="relato">¿Qué pasó y qué necesita saber?</label><textarea id="relato" rows="7" maxlength="2000"></textarea><small><span id="cnt">0</span> de 2.000 caracteres. No incluya claves ni datos bancarios.</small></div>
+<fieldset><legend>Su caso</legend><div class="yn f" id="vop" role="radiogroup" aria-label="Cómo prefiere contarlo"><label><input type="radio" name="modo" id="pes" checked>Escribir</label><label><input type="radio" name="modo" id="pvo">Mensaje de voz</label></div>
+<div id="vcaja" hidden><div class="f"><label for="tema">En una frase, ¿de qué se trata?</label><input id="tema" maxlength="120" placeholder="Ejemplo: me despidieron sin aviso"></div><div class="f"><b>Cuente qué pasó y qué necesita saber</b><div class="vz" id="vz"></div></div></div>
+<div class="f" id="rcaja"><label for="relato">¿Qué pasó y qué necesita saber?</label><textarea id="relato" rows="7" maxlength="2000"></textarea><small><span id="cnt">0</span> de 2.000 caracteres. No incluya claves ni datos bancarios.</small></div>
 <div class="f"><label for="arch">Documentos (opcional)</label><input type="file" id="arch" multiple accept=".pdf,.jpg,.jpeg,.png,.docx"><small>Hasta 3 archivos PDF, Word, JPG o PNG, de 5 MB cada uno. Las fotos grandes se achican solas.</small></div></fieldset>
 <fieldset><legend>¿Dónde le respondo?</legend><div class="two"><div class="f"><label for="nombre">Nombre completo</label><input id="nombre" autocomplete="name"></div><div class="f"><label for="correo">Correo electrónico</label><input id="correo" type="email" autocomplete="email"></div><div class="f"><label for="fono">Celular (opcional)</label><input id="fono" type="tel" autocomplete="tel"><label class="chk" style="margin:10px 0 0;font-weight:400"><input type="checkbox" id="c3"><span>Autorizo que me contacten por WhatsApp.</span></label></div><div class="f"><label for="region">Región</label><select id="region"></select></div><div class="f"><label for="comuna">Comuna</label><select id="comuna"></select></div></div></fieldset>
 <label class="chk"><input type="checkbox" id="c1"><span>Entiendo que esta orientación no significa que el abogado haya asumido mi caso.</span></label>
@@ -43,4 +45,4 @@
 <label class="chk"><input type="checkbox" id="kx"><span>Trabajaba en Magallanes, Aysén o la provincia de Palena.</span></label>
 <p class="err" id="ke" role="alert"></p><button class="p">Calcular</button></div></form><div id="kr"></div></section>
 </main><footer><div class="w">Daniel Mamani Quispe, abogado · abg.danielmamani@gmail.com · <a href="privacidad/">Política de privacidad</a> · <a href="/">AymaraDan</a></div></footer>
-<script src="app.js?v=968600b4"></script></body></html>
+<script src="app.js?v=681f695f"></script></body></html>
