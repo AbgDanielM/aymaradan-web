@@ -34,7 +34,7 @@ $('det').onclick=async e=>{const t=e.target,a=t.dataset.a,c=cs.find(x=>x.id===se
  if(a==='bd1'||a==='bd0'){$('cbd').hidden=a==='bd0';return}
  if(a==='el1'||a==='el0'){$('conf').hidden=a==='el0';return}
  if(a==='base'){const r=$('resp');if(!r.value.trim())r.value='Junto con saludar, y de acuerdo con los antecedentes que usted indica, le comento lo siguiente:\n\n\n\nEsta orientación es general y se basa solo en lo que usted relató. No constituye patrocinio ni representación.';r.focus();return}
- if(a==='copiar'){try{await navigator.clipboard.writeText(c.respuesta+(WA?'\n\nCon esto respondo su consulta gratuita. Si desea que continúe con su caso, puede contactarme por WhatsApp y acordamos el costo antes de comenzar: https://wa.me/'+WA:''));t.textContent='Copiada'}catch{t.textContent='Selecciona el texto y cópialo'}return}
+ if(a==='copiar'){try{await navigator.clipboard.writeText(c.respuesta+(WA?'\n\nCon esto respondo su consulta gratuita. Si desea que continúe con su caso, puede contactarme por WhatsApp: https://wa.me/'+WA:''));t.textContent='Copiada'}catch{t.textContent='Selecciona el texto y cópialo'}return}
  let x;
  if(a==='resp'){const v=$('resp').value.trim();if(!v){$('e1').textContent='Escribe la respuesta antes de enviarla.';return}x={respuesta:v,estado:'respondida'}}
  if(a==='prop'){const s=$('ser').value.trim(),m=+$('mon').value;if(!s||!Number.isInteger(m)||m<1){$('e2').textContent='Indica el servicio y el precio.';return}x={servicio:s,monto:m,estado:'propuesta'}}
