@@ -2,7 +2,7 @@
  "id": "/consultas/",
  "name": "Abogado de Bolsillo",
  "short_name": "Abogado de Bolsillo",
- "description": "Cuente su caso y reciba una orientación escrita de Daniel Mamani Quispe, abogado en Chile. La primera es gratis.",
+ "description": "Cuente su caso y reciba una orientación escrita de Daniel Mamani Quispe, abogado en Chile. Una consulta gratis al mes.",
  "lang": "es-CL",
  "start_url": "/consultas/",
  "scope": "/consultas/",

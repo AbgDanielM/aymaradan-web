@@ -34,9 +34,9 @@ const foto=f=>/^(jpe?g|png)$/.test(ext(f));
 async function achicar(f){if(!foto(f)||f.size<400000)return f;
  try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
   const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return o&&o.size<f.size?new File([o],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch{return f}}
-let sb=null,ses=null,previa=false,borrada=false;
+let carpeta=null,enviando=false,sb=null,ses=null,previa=false,borrada=false;
 const ESTADO={nueva:'En revisión',respondida:'Respondida',propuesta:'Respondida, con propuesta',pagada:'En atención',rechazada:'No fue posible tomarla'};
-const waBtn=c=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, ya recibí mi orientación en la página. Mi código es '+c+'.')}">Escribir por WhatsApp</a>`:'Escriba a abg.danielmamani@gmail.com.';
+const waBtn=(c,m='ya recibí mi orientación en la página')=>WA?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Buenas tardes, '+m+'. Mi código es '+c+'.')}">Escribir por WhatsApp</a><small class="pz">Respondo los mensajes en un máximo de 1 día hábil.</small>`:'Escriba a abg.danielmamani@gmail.com.';
 // Guias: cada una {id, titulo, materia, resumen, pasos:[[titulo, texto]], ojo, fuentes:[[nombre, enlace]], revisada:'dd/mm/aaaa'}
 const GUIAS=[];
 const PROXIMAS=['Divorcio de común acuerdo','Cambio de nombre'];
@@ -44,7 +44,7 @@ function pintarGuias(){
  const id=location.hash.startsWith('#guia/')?location.hash.slice(6):null,g=GUIAS.find(x=>x.id===id);
  $('gt').textContent=g?g.titulo:'Guías en palabras simples';
  $('gc').innerHTML=g?`<p><a href="#guias">Ver todas las guías</a></p><p>${E(g.resumen)}</p><ol class="pasos">${g.pasos.map(([t,x])=>`<li><b>${E(t)}</b><p>${E(x)}</p></li>`).join('')}</ol>${g.ojo?`<p class="warn"><b>Tenga en cuenta.</b> ${E(g.ojo)}</p>`:''}<p><small>Fuentes: ${g.fuentes.map(([t,u])=>`<a href="${E(u)}" target="_blank" rel="noopener">${E(t)}</a>`).join(', ')}. Revisada el ${E(g.revisada)}. Es información general y no reemplaza la revisión de su caso.</small></p><div class="cta"><p>¿Su situación es distinta o tiene dudas?</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`
- :'<p>Trámites y derechos explicados paso a paso, sin lenguaje difícil.</p>'+(GUIAS.length?GUIAS.map(x=>`<a class="guia" href="#guia/${x.id}"><b>${E(x.titulo)}</b><small>${E(x.materia)}</small></a>`).join(''):`<div class="cta"><h2>Próximamente</h2><ul>${PROXIMAS.map(x=>`<li>${x}</li>`).join('')}</ul><p>Mientras tanto, puede preguntar por su caso. La primera orientación es gratis.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`)}
+ :'<p>Trámites y derechos explicados paso a paso, sin lenguaje difícil.</p>'+(GUIAS.length?GUIAS.map(x=>`<a class="guia" href="#guia/${x.id}"><b>${E(x.titulo)}</b><small>${E(x.materia)}</small></a>`).join(''):`<div class="cta"><h2>Próximamente</h2><ul>${PROXIMAS.map(x=>`<li>${x}</li>`).join('')}</ul><p>Mientras tanto, puede preguntar por su caso. Tiene una consulta gratis al mes.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>`)}
 // Avisos en el celular, solo para clientes con cuenta
 const PUEDE='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let avE=PUEDE?'off':'no'; // no, off, on, negado
@@ -61,8 +61,8 @@ async function activar(){
  const s=await m.subscribe({userVisibleOnly:true,applicationServerKey:b}),{error}=await sb.rpc('guardar_push',{e:s.endpoint});
  if(error){await s.unsubscribe();throw error}avE='on'}
 async function apagar(){if(!PUEDE)return;const s=await (await reg()).pushManager.getSubscription();if(s){await sb.rpc('borrar_push',{e:s.endpoint});await s.unsubscribe()}avE='off'}
-const cajaAvisos=perfil=>avE==='off'?`<p>Reciba un aviso en este equipo cuando el abogado responda.</p><button type="button" data-av="1">Activar avisos</button><p class="err" role="alert"></p>`:
- avE==='on'?(perfil?'<p>Activados en este equipo. Le llegará un aviso cuando el abogado responda.</p><button type="button" data-av="0">Desactivar avisos</button><p class="err" role="alert"></p>':'<p role="status">Avisos activados: le llegará uno a este equipo cuando el abogado responda.</p>'):
+const cajaAvisos=perfil=>avE==='off'?`<p>Reciba un aviso en este equipo cuando el abogado responda y cuando tenga otra consulta gratis.</p><button type="button" data-av="1">Activar avisos</button><p class="err" role="alert"></p>`:
+ avE==='on'?(perfil?'<p>Activados en este equipo. Le llegará un aviso cuando el abogado responda y cuando tenga otra consulta gratis.</p><button type="button" data-av="0">Desactivar avisos</button><p class="err" role="alert"></p>':'<p role="status">Avisos activados: le llegará uno a este equipo cuando el abogado responda.</p>'):
  !perfil?'':avE==='negado'?'<p>Los avisos están bloqueados en este equipo. Para recibirlos, permítalos en los ajustes de notificaciones de la app o del navegador.</p>':'<p>Este navegador no permite avisos. En iPhone, agregue la página a la pantalla de inicio y ábrala desde ahí. La respuesta también le llega por correo.</p>';
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-av]');if(!b)return;b.disabled=true;
  try{b.dataset.av==='1'?await activar():await apagar();pintar()}catch{b.disabled=false;b.nextElementSibling.textContent='No se pudo cambiar. Intente de nuevo.'}});
@@ -137,7 +137,17 @@ function pintaColor(k){if(!Object.hasOwn(COL,k||''))k='azul';document.documentEl
 const colores=()=>`<div class="cols" role="radiogroup" aria-label="Color de la app">`+Object.entries(COL).map(([k,[t,c]])=>`<button type="button" role="radio" aria-checked="${colAct()===k}" data-col="${k}"><i style="background:${c}"></i>${t}</button>`).join('')+'</div>';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;pintaColor(b.dataset.col);for(const x of b.parentElement.children)x.setAttribute('aria-checked',x===b);if(ses)sb.auth.updateUser({data:{color:b.dataset.col}}).then(({data,error})=>{if(!error)ses={...ses,user:data.user}})});
 let casos=[],fallo=false,listo=false,verFotos=false;
-function verForm(){$('form').hidden=previa||!$('ok').hidden}
+let pend=null,prox=0,pagar=false,reloj=0; // consulta en revision, fecha de la proxima gratis, formulario de pago abierto
+const GRATIS='Tiene una consulta gratis al mes, con respuesta por escrito. Si necesita más ayuda, sabrá el precio antes de decidir.';
+function verForm(){const p=pagar&&previa;$('form').hidden=previa&&!p||!$('ok').hidden;
+ const [h,t]=p?['Cuénteme su otro problema legal','Esta consulta es pagada. Antes de responderle le enviaré el precio, y usted decide si acepta.']:pend?['Su consulta está en revisión','Le responderé en un máximo de 2 días hábiles.']:previa?['Su consulta ya fue respondida','Puede leer la respuesta cuando quiera en Mis consultas.']:['Cuénteme su problema legal',GRATIS];
+ $('ht').textContent=h;$('hp').textContent=t;if(!enviando)$('env').textContent=txtEnv()}
+const txtEnv=()=>pagar&&previa?'Enviar consulta pagada':'Enviar consulta gratis';
+function tic(){const e=$('cr');if(!e)return;const s=Math.max(0,Math.ceil((prox-Date.now())/1000));if(!s){clearInterval(reloj);prox=0;cuenta();return}
+ [s/86400|0,(s%86400)/3600|0,(s%3600)/60|0,s%60].forEach((n,i)=>{e.children[i].firstChild.textContent=i?String(n).padStart(2,'0'):n})}
+const cajaReloj=()=>{const f=new Date(prox),d=f.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/-/g,'/'),h=f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+ return `<h2>Su próxima consulta gratis</h2><div class="cr" id="cr" role="timer" aria-label="Disponible el ${d} a las ${h}">${['días','horas','min','seg'].map(x=>`<div><b>0</b><small>${x}</small></div>`).join('')}</div><p>Disponible el ${d} a las ${h}. Es para un problema legal distinto.</p>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;pagar=b.dataset.pg==='1';$('ok').hidden=true;pintar();scrollTo(0,0);$('ht').tabIndex=-1;$('ht').focus({preventScroll:true})});
 const VISTAS={'':'consulta','#mis-consultas':'mis','#mi-perfil':'perfil','#guias':'guias','#calculadora':'calc'};
 function ruta(){const x=location.hash.startsWith('#guia/')?'guias':VISTAS[location.hash]||'consulta';if(x==='guias')pintarGuias();
  for(const n of ['consulta','mis','perfil','guias','calc'])$('v-'+n).hidden=n!==x;
@@ -160,19 +170,22 @@ document.addEventListener('click',async e=>{
  const suger=caja.id==='f1';ses={...ses,user:data.user};verFotos=false;pintar();
  if(suger){$('cuenta').hidden=false;$('cuenta').innerHTML='<p role="status">Listo. Puede cambiar su foto cuando quiera en el menú, en <a href="#mi-perfil">Mi perfil</a>.</p>'}
  else $('cf').focus()});
-function pintar(){ // barra, menu, perfil y sugerencias, segun la sesion
+function pintar(){clearInterval(reloj); // barra, menu, perfil y sugerencias, segun la sesion
  const n=casos.length;
  $('quien').innerHTML=ses?`<a href="#mi-perfil" aria-label="Mi perfil: ${E(nom())}"><span class="nm">${E(nom().split(/\s+/)[0])}</span>${cara()}</a>`:listo?'<button type="button" data-goo>Entrar</button>':'';
  $('mq').innerHTML=ses?`${cara(56)}<div><b>${E(nom())}</b><small>${E(ses.user.email)}</small></div>`:'<div><b>Abogado de Bolsillo</b><small>No ha iniciado sesión</small></div>';
  $('ml').innerHTML='<a href="#nueva">Nueva consulta</a><a href="#mis-consultas">Mis consultas'+(n?`<span class="nro">${n}</span>`:'')+'</a><a href="#calculadora">Calculadora de finiquito</a><a href="#guias">Guías legales</a><a href="#mi-perfil">Mi perfil</a><a href="privacidad/">Política de privacidad</a>'+(ses?'<button type="button" id="salir">Cerrar sesión</button>':'<button type="button" data-goo>Continuar con Google</button>');
  if(ses)$('salir').onclick=async()=>{$('menu').close();try{await apagar()}catch{}sb.auth.signOut()};
  const q=$('cuenta');q.hidden=!listo;
- if(!ses)q.innerHTML=(borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':'')+'<p><b>¿Quiere guardar sus consultas y ver aquí la respuesta?</b> Entre con Google antes de escribir. También puede consultar sin cuenta.</p><button type="button" data-goo>Continuar con Google</button>';
- else if(previa)q.innerHTML=(casos.some(c=>c.respuesta)?'<h2>Ya usó su orientación gratis</h2><p>Su consulta y la respuesta están en <a href="#mis-consultas">Mis consultas</a>.</p>':'<h2>Su consulta está en revisión</h2><p>Puede seguirla en <a href="#mis-consultas">Mis consultas</a>. Ahí verá también la respuesta.</p>'+cajaAvisos())+(casos.some(c=>c.respuesta)?`<p>Si desea que continúe con su caso, puede contactarme por WhatsApp.</p>${waBtn(casos.find(c=>c.respuesta).carpeta.slice(0,8).toUpperCase())}`:'');
+ if(!ses)q.innerHTML=(borrada?'<p class="warn" role="status"><b>Su cuenta fue eliminada.</b></p>':'')+'<p><b>¿Quiere guardar sus consultas y ver aquí la respuesta?</b> Entre con Google antes de escribir: con su cuenta tiene una consulta gratis al mes. También puede consultar sin cuenta.</p><button type="button" data-goo>Continuar con Google</button>';
+ else if(previa&&pagar)q.innerHTML='<p>¿Prefiere esperar su próxima consulta gratis?</p><button type="button" data-pg="0">Volver</button>';
+ else if(previa){const u=casos.find(c=>c.respuesta);
+  q.innerHTML=(pend?'<p>Puede seguirla en <a href="#mis-consultas">Mis consultas</a>. Ahí verá también la respuesta.</p>'+cajaAvisos():'<p><a class="bt" href="#mis-consultas">Ver la respuesta</a></p>')+(prox?cajaReloj():'')
+  +(pend?'':'<h2>¿Tiene otro problema legal?</h2><p>Puede consultarlo ahora como consulta pagada. Le enviaré el precio antes de responder.</p><button type="button" data-pg="1">Hacer una consulta pagada</button>'+(u?`<h2>¿Quiere que siga con su caso?</h2><p>Puede contactarme por WhatsApp.</p>${waBtn(u.carpeta.slice(0,8).toUpperCase())}`:''))}
  else{let no=0;try{no=localStorage.getItem('sin-foto')}catch{}
   if(avaDe()||no)q.hidden=true;
   else{q.innerHTML=`<h2>Le damos la bienvenida, ${E(nom().split(/\s+/)[0])}</h2><p>Elija una foto para su perfil.</p>${elegir('f1')}<button type="button" id="nof">Ahora no</button>`;$('nof').onclick=()=>{try{localStorage.setItem('sin-foto','1')}catch{}q.hidden=true}}}
- $('lista').innerHTML=!listo?'<p>Cargando…</p>':!ses?pedir('Entre con su cuenta para ver las consultas que ha hecho y sus respuestas.'):fallo?'<p class="err">No se pudieron cargar sus consultas. Recargue la página.</p>':!n?'<div class="cta"><p>Todavía no ha hecho consultas con esta cuenta. La primera es gratis.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>':(casos.some(c=>c.estado==='nueva')&&avE!=='no'&&avE!=='negado'?`<div class="cta">${cajaAvisos()}</div>`:'')+casos.map((c,i)=>{const k=c.carpeta.slice(0,8).toUpperCase();return `<details class="caso"${i?'':' open'}><summary><span><b>${E(c.materia)}</b><small>${fecha(c)} · Código ${k}</small></span><span class="st">${ESTADO[c.estado]}</span></summary><h3>Lo que usted escribió</h3><p class="rel">${E(c.relato)}</p>`+(c.respuesta?`<h3>Respuesta del abogado</h3><p class="rel">${E(c.respuesta)}</p>`:c.estado==='nueva'?'<p class="warn">Recibirá la respuesta en un máximo de 2 días hábiles.</p>':'')+(c.monto?`<h3>Propuesta</h3><p>${E(c.servicio)}: <b>$${Number(c.monto).toLocaleString('es-CL')}</b></p>`:'')+(c.respuesta?`<p class="warn">Con esto respondo su consulta gratuita. Si desea que continúe con su caso, puede contactarme por WhatsApp.<br><br>${waBtn(k)}</p>`:'')+'</details>'}).join('');
+ $('lista').innerHTML=!listo?'<p>Cargando…</p>':!ses?pedir('Entre con su cuenta para ver las consultas que ha hecho y sus respuestas.'):fallo?'<p class="err">No se pudieron cargar sus consultas. Recargue la página.</p>':!n?'<div class="cta"><p>Todavía no ha hecho consultas con esta cuenta. Tiene una gratis al mes.</p><a class="bt" href="#nueva">Hacer una consulta</a></div>':(casos.some(c=>c.estado==='nueva')&&avE!=='no'&&avE!=='negado'?`<div class="cta">${cajaAvisos()}</div>`:'')+casos.map((c,i)=>{const k=c.carpeta.slice(0,8).toUpperCase();return `<details class="caso"${i?'':' open'}><summary><span><b>${E(c.materia)}</b><small>${c.de_pago?'De pago · ':''}${fecha(c)} · Código ${k}</small></span><span class="st">${c.estado==='propuesta'&&!c.respuesta?'Con propuesta de precio':ESTADO[c.estado]}</span></summary><h3>Lo que usted escribió</h3><p class="rel">${E(c.relato)}</p>`+(c.respuesta?`<h3>Respuesta del abogado</h3><p class="rel">${E(c.respuesta)}</p>`:c.estado==='nueva'?`<p class="warn">Recibirá ${c.de_pago?'el precio':'la respuesta'} en un máximo de 2 días hábiles.</p>`:'')+(c.monto?`<h3>Propuesta</h3><p>${E(c.servicio)}: <b>$${Number(c.monto).toLocaleString('es-CL')}</b></p>`+(c.estado==='propuesta'&&!c.respuesta?`<p>Si acepta, escríbame por WhatsApp para coordinar el pago.</p>${waBtn(k,'recibí la propuesta para mi consulta')}`:''):'')+(c.respuesta&&!c.de_pago?`<p class="warn">Con esto respondo su consulta gratuita. Si desea que continúe con su caso, puede contactarme por WhatsApp.<br><br>${waBtn(k)}</p>`:'')+'</details>'}).join('');
  $('perf').innerHTML=!listo?'<p>Cargando…</p>':!ses?pedir('Entre con su cuenta para ver su perfil.'):`<div class="cta"><div class="yo">${cara(84)}<div><b>${E(nom())}</b><small>${E(ses.user.email)}</small></div></div>${avaDe()&&!verFotos?'<button type="button" id="cf">Cambiar foto de perfil</button>':`<h2>Elija su foto</h2>${elegir('f2')}${avaDe()?'<button type="button" id="cf">Cancelar</button>':''}`}</div><div class="cta"><h2>Color de la app</h2>${colores()}</div><div class="cta"><h2>Avisos</h2>${cajaAvisos(1)}</div><div class="cta"><h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus consultas, las respuestas y sus documentos. Solo se conservan los casos pagados, como respaldo del trabajo profesional.</p><button type="button" id="elc">Eliminar mi cuenta</button><div class="warn" id="elp" hidden><b>¿Eliminar su cuenta?</b><p>No se puede deshacer.</p><p class="err" id="ele" role="alert"></p><div class="row"><button type="button" id="els">Sí, eliminar</button><button type="button" id="eln">Cancelar</button></div></div></div>`;
  if(ses&&listo){
   if($('cf'))$('cf').onclick=()=>{verFotos=!verFotos;pintar();(verFotos?document.querySelector('#f2 [aria-checked=true]'):$('cf')).focus()};
@@ -183,13 +196,16 @@ function pintar(){ // barra, menu, perfil y sugerencias, segun la sesion
     const z=await sb.rpc('eliminar_mi_cuenta');if(z.error)throw z.error;
     try{const s=PUEDE&&await (await reg()).pushManager.getSubscription();if(s)await s.unsubscribe()}catch{}borrada=true;$('form').reset();comunas();vista();$('ok').hidden=true;try{localStorage.removeItem('sin-foto')}catch{}await sb.auth.signOut({scope:'local'});ses=null;await cuenta();location.hash='#nueva';
    }catch{$('ele').textContent='No se pudo eliminar. Intente de nuevo o escriba a abg.danielmamani@gmail.com.';b.disabled=false;b.textContent='Sí, eliminar'}}}
+ if($('cr')){tic();if($('cr'))reloj=setInterval(tic,1000)}
  verForm()}
+// Para que el aviso del celular sepa si es una respuesta o una nueva consulta gratis
+const recordar=()=>{if('caches' in window)caches.open('fecha-gratis').then(c=>prox?c.put('/consultas/fecha-gratis',new Response(String(prox))):c.delete('/consultas/fecha-gratis')).catch(()=>{})};
 async function cuenta(){
  const cg=ses?.user.user_metadata?.color;if(cg)pintaColor(cg);
- if(!ses){casos=[];fallo=previa=false;listo=true;return pintar()}
- const {data,error}=await sb.from('consultas').select('carpeta,creada,materia,relato,estado,respuesta,servicio,monto,nombre,celular,region,comuna').eq('usuario',ses.user.id).order('creada',{ascending:false});
+ if(!ses){casos=[];fallo=previa=pagar=false;pend=null;prox=0;recordar();listo=true;return pintar()}
+ const {data,error}=await sb.from('consultas').select('de_pago,gratis_desde,carpeta,creada,materia,relato,estado,respuesta,servicio,monto,nombre,celular,region,comuna').eq('usuario',ses.user.id).order('creada',{ascending:false});
  if(!ses)return;
- casos=data||[];fallo=!!error;listo=true;const u=casos[0];previa=casos.some(c=>c.estado!=='rechazada');
+ casos=data||[];fallo=!!error;listo=true;const u=casos[0];pend=casos.find(c=>c.estado==='nueva')||null;prox=Math.max(0,...casos.filter(c=>c.estado!=='rechazada'&&c.gratis_desde).map(c=>+new Date(c.gratis_desde)).filter(t=>t>Date.now()));previa=!!(pend||prox);if(!previa||pend)pagar=false;recordar();
  if(!$('correo').value)$('correo').value=ses.user.email;
  if(!$('nombre').value)$('nombre').value=u?.nombre||ses.user.user_metadata?.full_name||'';
  if(u&&!$('region').value){$('fono').value=u.celular||'';$('region').value=u.region;comunas();$('comuna').value=u.comuna}
@@ -201,27 +217,26 @@ if(GOOGLE){const t=document.createElement('script');t.src='panel/supabase.js?v=4
  sb.auth.onAuthStateChange((_,s)=>pon(s));sb.auth.getSession().then(({data})=>pon(data.session))};document.head.append(t)}
 pintaColor(colAct());uiCalc();ruta();pintar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/consultas/sw.js',{scope:'/consultas/'}).catch(()=>{});
-let carpeta=null,enviando=false;
 $('form').onsubmit=async e=>{e.preventDefault();if(enviando||$('web').value)return;
  const m=document.querySelector('[name=mat]:checked'),fs=[...$('arch').files];
  document.querySelectorAll('.fe').forEach(x=>x.remove());document.querySelectorAll('.mal').forEach(x=>x.classList.remove('mal'));
  const bad=[[!m,'m0','Elija la materia de su consulta.'],[v('contra').length>200,'contra','El nombre de la otra parte es muy largo.'],[$('psi').checked&&!v('fecha'),'fecha','Indique la fecha del plazo o audiencia.'],[v('relato').length<20,'relato','Cuente un poco más sobre su caso, con al menos una frase completa.'],[fs.length>3,'arch','Puede adjuntar hasta 3 archivos.'],[fs.some(f=>!TIPO[ext(f)]),'arch','Solo se aceptan archivos PDF, Word (.docx), JPG o PNG.'],[fs.some(f=>f.size>(foto(f)?31457280:5242880)),'arch','Cada archivo puede pesar hasta 5 MB.'],[!v('nombre')||v('nombre').length>120,'nombre','Escriba su nombre.'],[!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('correo')),'correo','Escriba un correo válido.'],[v('fono').length>30,'fono','Revise su número de celular.'],[$('c3').checked&&!v('fono'),'fono','Escriba su celular para contactarle por WhatsApp.'],[!v('region'),'region','Elija su región.'],[!v('comuna'),'comuna','Elija su comuna.'],[!$('c1').checked,'c1','Debe marcar que entiende el alcance de la orientación.'],[!$('c2').checked,'c2','Debe autorizar el uso de sus datos para recibir la respuesta.']].filter(x=>x[0]);
  $('err').textContent=bad.length?`La consulta todavía no se envía: ${bad.length===1?'falta 1 dato':'faltan '+bad.length+' datos'}, marcado${bad.length===1?'':'s'} en rojo.`:'';
  if(bad.length){const cajas=bad.map(([,i,t])=>{const c=i==='m0'?$('mat'):$(i).closest('.chk,.f'),p=document.createElement('p');p.className='err fe';p.textContent=t;c.classList.add('mal');i==='m0'?c.before(p):c.after(p);return i==='m0'?p:c});$(bad[0][1]).focus({preventScroll:true});cajas[0].scrollIntoView({block:'center'});return}
- enviando=true;$('env').disabled=true;$('env').textContent='Enviando…';carpeta??=crypto.randomUUID();
+ const pg=pagar&&previa;enviando=true;$('env').disabled=true;$('env').textContent='Enviando…';carpeta??=crypto.randomUUID();
  try{
-  const r=await post('/rest/v1/consultas','application/json',JSON.stringify({carpeta,materia:m.value,contraparte:v('contra')||'No indicó',plazo:$('psi').checked?v('fecha'):null,relato:v('relato'),nombre:v('nombre'),correo:v('correo'),celular:v('fono')||null,whatsapp:$('c3').checked,region:v('region'),comuna:v('comuna'),acepta:true}),{Prefer:'return=minimal'});
-  if(!r.ok&&r.status!==409){const t=await r.text();throw new Error(t.includes('limite de consultas')?'limite':t.includes('ya uso su orientacion')?'previa':'falla')}
+  const r=await post('/rest/v1/consultas','application/json',JSON.stringify({carpeta,materia:m.value,contraparte:v('contra')||'No indicó',plazo:$('psi').checked?v('fecha'):null,relato:v('relato'),nombre:v('nombre'),correo:v('correo'),celular:v('fono')||null,whatsapp:$('c3').checked,region:v('region'),comuna:v('comuna'),acepta:true,...(pg?{de_pago:true}:{})}),{Prefer:'return=minimal'});
+  if(!r.ok&&r.status!==409){const t=await r.text();throw new Error(t.includes('limite de consultas')?'limite':t.includes('ya uso su orientacion')?'previa':t.includes('consulta pendiente')?'pendiente':'falla')}
   const mal=[];
   for(const [i,g] of fs.entries()){$('env').textContent=`Subiendo archivo ${i+1} de ${fs.length}…`;
    const f=await achicar(g);if(f.size>5242880){mal.push(g.name);continue}
    const n=`${i+1}-`+f.name.normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\w.-]+/g,'_').slice(-80);
    try{const u=await post(`/storage/v1/object/documentos/${carpeta}/${n}`,TIPO[ext(f)],f);if(!u.ok)mal.push(g.name)}catch{mal.push(g.name)}}
   const cod=carpeta.slice(0,8).toUpperCase(),ok=$('ok'),correo=v('correo');
-  ok.innerHTML='<h2>Su consulta fue recibida</h2><p>Código: <b id="cod"></b></p><p>Le responderé a <b id="cor"></b> en un máximo de 2 días hábiles. Revise también la carpeta de spam.</p><p class="warn" id="mal" hidden></p><p>Si su plazo vence antes, busque ayuda presencial de inmediato.</p>';
+  ok.innerHTML='<h2>Su consulta fue recibida</h2><p>Código: <b id="cod"></b></p><p>'+(pg?'Le enviaré el precio':'Le responderé')+' a <b id="cor"></b> en un máximo de 2 días hábiles. Revise también la carpeta de spam.</p><p class="warn" id="mal" hidden></p><p>Si su plazo vence antes, busque ayuda presencial de inmediato.</p>';
   $('cod').textContent=cod;$('cor').textContent=correo;
   if(mal.length){$('mal').hidden=false;$('mal').textContent='No se pudieron subir estos archivos: '+mal.join(', ')+'. Envíelos a abg.danielmamani@gmail.com e indique su código.'}
   $('form').reset();comunas();vista();carpeta=null;$('form').hidden=true;ok.hidden=false;ok.focus();if(ses)await cuenta();ok.scrollIntoView();
- }catch(x){$('err').textContent=x.message==='previa'?'Ya usó su orientación gratis. Revise Mis consultas en el menú.':x.message==='limite'?'Se alcanzó el máximo de consultas por ahora. Intente mañana o escriba a abg.danielmamani@gmail.com.':'No se pudo enviar. Su texto sigue aquí: intente de nuevo o escriba a abg.danielmamani@gmail.com.'}
- enviando=false;$('env').disabled=false;$('env').textContent='Enviar consulta gratis'};
+ }catch(x){$('err').textContent=x.message==='previa'?'Todavía no tiene disponible otra consulta gratis. Revise Mis consultas en el menú.':x.message==='pendiente'?'Tiene una consulta en revisión. Podrá enviar otra cuando reciba la respuesta.':x.message==='limite'?'Se alcanzó el máximo de consultas por ahora. Intente mañana o escriba a abg.danielmamani@gmail.com.':'No se pudo enviar. Su texto sigue aquí: intente de nuevo o escriba a abg.danielmamani@gmail.com.'}
+ enviando=false;$('env').disabled=false;$('env').textContent=txtEnv()};
 }
