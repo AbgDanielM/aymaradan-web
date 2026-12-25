@@ -66,13 +66,13 @@ const GUIAS=[{id:'cambio-de-nombre',titulo:'Cambiar mi nombre o apellido',materi
  resumen:'Es el dinero que el padre o la madre debe pagar cada mes para mantener a sus hijos.',
  pasos:[
   ['¿Cuánto es lo mínimo?','Si quien paga gana el sueldo mínimo y sus hijos son menores de edad:',[['Hijos','Por cada uno','Total al mes'],['1 hijo',im(40),im(40)],['2 hijos',im(30),im(60)]]],
-  ['Pero hay un tope','La pensión no debe pasar de la mitad de lo que gana quien paga, salvo razones especiales. La mitad del sueldo mínimo es '+im(50)+'. Por eso, con 2 hijos el juez puede fijar menos de '+im(60)+'.'],
+  ['Pero hay un tope','La pensión no debe pasar de la mitad de lo que gana quien paga, salvo razones especiales. La mitad del sueldo mínimo bruto es '+im(50)+'. Por eso, con 2 hijos el juez puede fijar menos de '+im(60)+'.'],
   ['¿Y si gana más o no tiene trabajo?','Si gana más, la pensión puede ser mayor. Si no tiene trabajo, igual debe pagar, pero puede pedirle al juez que la rebaje.'],
   ['¿Hasta qué edad?','Hasta los 21 años, o hasta los 28 si estudia una profesión u oficio.'],
   ['Primero, mediación','Es obligatoria antes de demandar. Si llegan a acuerdo, el tribunal debe aprobarlo para poder exigirlo.'],
   ['Si no hay acuerdo, demande','Se hace en el Juzgado de Familia, con un abogado. Lleve el certificado de nacimiento, las boletas de gastos y lo que sepa de sus ingresos. Puede haber una pensión provisoria desde el comienzo.'],
   ['¿Y si no paga?','El juez puede ordenar arresto, prohibirle salir del país o sacar la deuda de sus cuentas bancarias. También puede quedar en el Registro de Deudores.']],
- ojo:'Los montos usan el sueldo mínimo de '+im(100)+', '+IMM_F+'.',
+ ojo:'Los montos usan el sueldo mínimo bruto de '+im(100)+', '+IMM_F+'.',
  fuentes:[['Ley 14.908, artículos 3 y 7','https://www.bcn.cl/leychile/navegar?idNorma=172986&idParte=8720734'],['Ley 21.830, sueldo mínimo','https://www.bcn.cl/leychile/navegar?idNorma=1225354'],['Ley Fácil, BCN','https://www.bcn.cl/portal/leyfacil']],revisada:'25/12/2026'}];
 function pintarGuias(){
  const id=location.hash.startsWith('#guia/')?location.hash.slice(6):null,g=GUIAS.find(x=>x.id===id);
