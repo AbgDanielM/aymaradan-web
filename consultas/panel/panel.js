@@ -1,5 +1,5 @@
 {
-const WA=''; // WhatsApp Business, solo digitos con 56
+const WA='56978858456'; // WhatsApp Business, solo digitos con 56
 const sb=supabase.createClient('https://ogilfhowaqaaeessstyl.supabase.co','sb_publishable_S8lWtTS9DPnl3_Fcw9QG0w_vmX6xUsJ',{auth:{storage:sessionStorage}});
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={nueva:'Nueva',respondida:'Respondida gratis',propuesta:'Propuesta enviada',pagada:'Pagada',rechazada:'No aceptada'};

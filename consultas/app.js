@@ -1,7 +1,7 @@
 {
 const URL_='https://ogilfhowaqaaeessstyl.supabase.co',KEY='sb_publishable_S8lWtTS9DPnl3_Fcw9QG0w_vmX6xUsJ'; // clave publica: los permisos los controla la base de datos
 const GOOGLE=false; // cambiar a true cuando la credencial de Google este configurada
-const WA=''; // WhatsApp Business, solo digitos con 56
+const WA='56978858456'; // WhatsApp Business, solo digitos con 56
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim(),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=[['Laboral','Despidos, sueldos, contratos'],['Civil','Deudas, contratos, herencias'],['Familia','Alimentos, visitas, divorcio'],['Inmobiliario','Compraventas, arriendos, títulos de propiedad'],['Otras materias','Indígena, administrativo u otro tema']];
 const REG={
